@@ -1,0 +1,55 @@
+{
+  "run_id": "ac05107f8f734774a0014c8ed9913891",
+  "provider_id": "custom_search",
+  "task_type": "web_search",
+  "status": "failed",
+  "items": [],
+  "outputs": [],
+  "errors": [
+    "Provider: Tavily\nStatus: API_KEY_REQUIRED\n\nPlease configure an API key.",
+    "Provider: SerpAPI\nStatus: API_KEY_REQUIRED\n\nPlease configure an API key.",
+    "Provider: Custom Search Provider\nStatus: CONFIGURATION_REQUIRED\n\nPlease complete provider configuration."
+  ],
+  "created_at": "2026-06-26T09:59:32.905280+00:00",
+  "request": {
+    "task_type": "web_search",
+    "query": "AI agent infrastructure",
+    "keywords": [
+      "ai应用"
+    ],
+    "urls": [],
+    "domains": [],
+    "exclude_domains": [],
+    "max_results": 5,
+    "max_depth": 1,
+    "max_pages": 20,
+    "date_from": null,
+    "date_to": null,
+    "language": "zh",
+    "region": null,
+    "symbols": [],
+    "company_names": [],
+    "crawl_mode": "auto",
+    "render_javascript": false,
+    "follow_links": false,
+    "same_domain_only": true,
+    "save_raw": true,
+    "save_html": true,
+    "save_markdown": true,
+    "save_screenshot": false,
+    "save_pdf": false,
+    "include_images": true,
+    "include_tables": true,
+    "include_videos": true,
+    "include_files": true,
+    "preferred_providers": [],
+    "excluded_providers": [],
+    "fallback_enabled": true,
+    "output_formats": [
+      "json",
+      "markdown",
+      "html"
+    ],
+    "metadata": {}
+  }
+}

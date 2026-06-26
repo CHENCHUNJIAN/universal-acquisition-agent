@@ -1,0 +1,54 @@
+{
+  "run_id": "be90b300edba4117a5e9a1e567289965",
+  "provider_id": "podcast",
+  "task_type": "media_fetch",
+  "status": "failed",
+  "items": [],
+  "outputs": [],
+  "errors": [
+    "Provider: YouTube Provider\nStatus: CONFIGURATION_REQUIRED\n\nPlease complete provider configuration.",
+    "Provider: Podcast Provider\nStatus: CONFIGURATION_REQUIRED\n\nPlease complete provider configuration."
+  ],
+  "created_at": "2026-06-26T09:59:45.606781+00:00",
+  "request": {
+    "task_type": "media_fetch",
+    "query": "AI agent infrastructure",
+    "keywords": [
+      "ai应用"
+    ],
+    "urls": [],
+    "domains": [],
+    "exclude_domains": [],
+    "max_results": 5,
+    "max_depth": 1,
+    "max_pages": 20,
+    "date_from": null,
+    "date_to": null,
+    "language": "zh",
+    "region": null,
+    "symbols": [],
+    "company_names": [],
+    "crawl_mode": "auto",
+    "render_javascript": false,
+    "follow_links": false,
+    "same_domain_only": true,
+    "save_raw": true,
+    "save_html": true,
+    "save_markdown": true,
+    "save_screenshot": false,
+    "save_pdf": false,
+    "include_images": true,
+    "include_tables": true,
+    "include_videos": true,
+    "include_files": true,
+    "preferred_providers": [],
+    "excluded_providers": [],
+    "fallback_enabled": true,
+    "output_formats": [
+      "json",
+      "markdown",
+      "html"
+    ],
+    "metadata": {}
+  }
+}

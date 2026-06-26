@@ -1,0 +1,63 @@
+{
+  "web_search": {
+    "default": "tavily",
+    "fallback": [
+      "serpapi"
+    ]
+  },
+  "news_search": {
+    "default": "newsapi",
+    "fallback": [
+      "tavily"
+    ]
+  },
+  "financial_data": {
+    "default": "alpha_vantage",
+    "fallback": []
+  },
+  "company_filings": {
+    "default": "sec_edgar",
+    "fallback": []
+  },
+  "web_crawl": {
+    "default": "crawl4ai",
+    "fallback": [
+      "scrapling",
+      "firecrawl"
+    ]
+  },
+  "structured_large_crawl": {
+    "default": "scrapy",
+    "fallback": [
+      "crawl4ai"
+    ]
+  },
+  "adaptive_crawl": {
+    "default": "scrapling",
+    "fallback": [
+      "firecrawl"
+    ]
+  },
+  "browser_task": {
+    "default": "browser_use",
+    "fallback": [
+      "playwright"
+    ]
+  },
+  "custom_api_fetch": {
+    "default": "custom_api",
+    "fallback": []
+  },
+  "media_fetch": {
+    "default": "youtube",
+    "fallback": [
+      "podcast"
+    ]
+  },
+  "document_fetch": {
+    "default": "crawl4ai",
+    "fallback": [
+      "scrapling"
+    ]
+  }
+}

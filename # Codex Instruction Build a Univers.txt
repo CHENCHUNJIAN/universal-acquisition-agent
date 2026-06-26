@@ -1,0 +1,910 @@
+# Codex Instruction: Build a Universal Acquisition Agent / Plugin Platform
+
+## 1. Project Goal
+
+Create an independent project named:
+
+```text
+universal-acquisition-agent
+```
+
+This project must not be tightly coupled to any single application.
+
+It should work as a reusable acquisition agent/plugin platform for:
+
+* AI information extraction systems
+* Research automation systems
+* RAG systems
+* Enterprise knowledge base systems
+* Future agent-based applications
+
+External systems should call this project through HTTP API or SDK, instead of directly using Scrapy, Scrapling, Tavily, NewsAPI, Firecrawl, Crawl4AI, Browser Use, or any other provider.
+
+---
+
+## 2. Core Positioning
+
+This project is not a crawler framework itself.
+
+It is a unified orchestration layer above:
+
+* Professional paid APIs
+* Open-source crawling tools
+* Browser automation tools
+* Custom API connectors
+* File and media acquisition tools
+
+It should provide:
+
+```text
+Search → Crawl → API Fetch → Browser Task → Normalize → Store → Cite → Export
+```
+
+---
+
+## 3. Required Runtime Modes
+
+The project must support two runtime modes.
+
+### 3.1 Windows Local Mode
+
+Used for local development and debugging.
+
+Requirements:
+
+* Support Windows PowerShell.
+* Avoid Chinese comments or Chinese console output in source code to prevent terminal encoding issues.
+* Use UTF-8 explicitly.
+* Provide Windows scripts:
+
+```text
+scripts/windows/setup.ps1
+scripts/windows/start.ps1
+scripts/windows/stop.ps1
+scripts/windows/test.ps1
+scripts/windows/clean.ps1
+```
+
+PowerShell scripts must include:
+
+```powershell
+[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+$OutputEncoding = [System.Text.Encoding]::UTF8
+```
+
+Python runtime should set:
+
+```python
+import sys
+sys.stdout.reconfigure(encoding="utf-8")
+sys.stderr.reconfigure(encoding="utf-8")
+```
+
+### 3.2 Docker Mode
+
+Used for stable running and integration with other systems.
+
+Requirements:
+
+```text
+docker-compose.yml
+Dockerfile
+.env.example
+```
+
+Default ports:
+
+```text
+Backend: 8100
+Frontend: 3100
+```
+
+---
+
+## 4. High-Level Architecture
+
+```text
+universal-acquisition-agent/
+  backend/
+    app/
+      main.py
+
+      core/
+        config.py
+        security.py
+        logging.py
+        exceptions.py
+        ssrf_guard.py
+        encoding.py
+
+      acquisition/
+        schemas.py
+        base.py
+        registry.py
+        service.py
+        router.py
+        normalizer.py
+        deduplicator.py
+        citation.py
+        storage.py
+
+        providers/
+          search/
+            tavily_provider.py
+            serpapi_provider.py
+            custom_search_provider.py
+
+          crawl/
+            scrapy_provider.py
+            scrapling_provider.py
+            crawl4ai_provider.py
+            firecrawl_provider.py
+
+          browser/
+            browser_use_provider.py
+            playwright_provider.py
+
+          data_api/
+            newsapi_provider.py
+            alphavantage_provider.py
+            sec_edgar_provider.py
+            custom_api_provider.py
+
+          media/
+            youtube_provider.py
+            podcast_provider.py
+
+        output/
+          base.py
+          json_exporter.py
+          markdown_exporter.py
+          html_exporter.py
+          docx_exporter.py
+          pptx_exporter.py
+          pdf_exporter.py
+          csv_exporter.py
+          xlsx_exporter.py
+
+      api/
+        health.py
+        providers.py
+        acquisition.py
+        runs.py
+        outputs.py
+        storage.py
+
+      tests/
+
+  frontend/
+    app/
+      page.tsx
+      providers/
+      providers/new/
+      routing/
+      runs/
+      outputs/
+      settings/
+
+  scripts/
+    windows/
+    docker/
+
+  storage/
+    raw/
+    normalized/
+    outputs/
+    screenshots/
+    logs/
+
+  docker-compose.yml
+  README.md
+  .env.example
+```
+
+---
+
+## 5. Provider Plugin System
+
+All acquisition capabilities must be implemented as providers.
+
+Default built-in providers:
+
+```text
+Tavily
+NewsAPI
+Alpha Vantage
+SEC EDGAR
+Scrapy
+Scrapling
+Crawl4AI
+Firecrawl
+Browser Use
+Playwright
+Custom API Provider
+Custom Search Provider
+```
+
+Users must be able to:
+
+```text
+Enable provider
+Disable provider
+Add provider
+Remove provider
+Edit provider config
+Test provider
+Set provider priority
+Set fallback provider
+View provider logs
+View provider cost/rate-limit info
+```
+
+Do not hard-code providers in business logic.
+
+---
+
+## 6. Manual Provider Addition
+
+The user should be able to add both paid APIs and open-source tools manually.
+
+### 6.1 Custom API Provider
+
+The user can add an API by entering:
+
+```text
+Provider name
+Provider ID
+Provider type
+Base URL
+HTTP method: GET / POST
+Authentication type: None / API Key / Bearer Token / Basic Auth
+Headers
+Query parameters
+Body template
+Pagination rule
+Response mapping
+Rate limit
+Timeout
+Retry count
+Enabled or disabled
+```
+
+Example response mapping:
+
+```json
+{
+  "items_path": "$.articles[*]",
+  "title": "$.title",
+  "url": "$.url",
+  "content": "$.description",
+  "published_at": "$.publishedAt",
+  "source_name": "$.source.name"
+}
+```
+
+### 6.2 Custom Open-Source Tool Provider
+
+The user can register an open-source tool provider by entering:
+
+```text
+Provider name
+Provider ID
+Execution type: python_module / command / http_service
+Install command
+Run command
+Health check command
+Input schema
+Output mapping
+Working directory
+Timeout
+Environment variables
+Enabled or disabled
+```
+
+Example: registering Scrapy manually.
+
+```json
+{
+  "provider_id": "scrapy_custom",
+  "execution_type": "python_module",
+  "install_command": "pip install scrapy",
+  "run_command": "python -m app.acquisition.providers.crawl.scrapy_runner",
+  "supported_task_types": ["structured_large_crawl", "web_crawl"]
+}
+```
+
+Example: registering Scrapling manually.
+
+```json
+{
+  "provider_id": "scrapling_custom",
+  "execution_type": "python_module",
+  "install_command": "pip install scrapling",
+  "run_command": "python -m app.acquisition.providers.crawl.scrapling_runner",
+  "supported_task_types": ["adaptive_crawl", "web_crawl"]
+}
+```
+
+---
+
+## 7. Supported Input Types
+
+The acquisition request must support rich inputs.
+
+```python
+class AcquisitionRequest(BaseModel):
+    task_type: str
+
+    query: str | None = None
+    keywords: list[str] = []
+    urls: list[str] = []
+    domains: list[str] = []
+    exclude_domains: list[str] = []
+
+    max_results: int = 10
+    max_depth: int = 1
+    max_pages: int = 20
+
+    date_from: str | None = None
+    date_to: str | None = None
+    language: str | None = "zh"
+    region: str | None = None
+
+    symbols: list[str] = []
+    company_names: list[str] = []
+
+    crawl_mode: str = "auto"
+    render_javascript: bool = False
+    follow_links: bool = False
+    same_domain_only: bool = True
+
+    save_raw: bool = True
+    save_html: bool = True
+    save_markdown: bool = True
+    save_screenshot: bool = False
+    save_pdf: bool = False
+
+    include_images: bool = True
+    include_tables: bool = True
+    include_videos: bool = True
+    include_files: bool = True
+
+    preferred_providers: list[str] = []
+    excluded_providers: list[str] = []
+    fallback_enabled: bool = True
+
+    output_formats: list[str] = ["json"]
+
+    metadata: dict = {}
+```
+
+---
+
+## 8. Supported Task Types
+
+The system must support these task types:
+
+```text
+web_search
+news_search
+web_crawl
+structured_large_crawl
+adaptive_crawl
+browser_task
+financial_data
+company_filings
+custom_api_fetch
+media_fetch
+document_fetch
+```
+
+Recommended routing:
+
+```yaml
+routing:
+  web_search:
+    default: tavily
+    fallback:
+      - serpapi
+
+  news_search:
+    default: newsapi
+    fallback:
+      - tavily
+
+  financial_data:
+    default: alpha_vantage
+    fallback: []
+
+  company_filings:
+    default: sec_edgar
+    fallback: []
+
+  web_crawl:
+    default: crawl4ai
+    fallback:
+      - scrapling
+      - firecrawl
+
+  structured_large_crawl:
+    default: scrapy
+    fallback:
+      - crawl4ai
+
+  adaptive_crawl:
+    default: scrapling
+    fallback:
+      - firecrawl
+
+  browser_task:
+    default: browser_use
+    fallback:
+      - playwright
+```
+
+---
+
+## 9. Unified Output Schema
+
+All providers must return normalized results.
+
+```python
+class AcquisitionItem(BaseModel):
+    item_id: str
+    title: str | None = None
+    url: str | None = None
+    original_url: str | None = None
+    source_name: str | None = None
+    source_type: str
+
+    content: str | None = None
+    markdown: str | None = None
+    html: str | None = None
+    summary: str | None = None
+    raw_json: dict | None = None
+
+    published_at: str | None = None
+    retrieved_at: str
+
+    author: str | None = None
+    language: str | None = None
+
+    images: list[dict] = []
+    videos: list[dict] = []
+    files: list[dict] = []
+    tables: list[dict] = []
+
+    raw_file_path: str | None = None
+    html_file_path: str | None = None
+    markdown_file_path: str | None = None
+    screenshot_path: str | None = None
+
+    credibility_score: float | None = None
+
+    citation: dict = {}
+    metadata: dict = {}
+```
+
+Citation must include:
+
+```json
+{
+  "title": "...",
+  "url": "...",
+  "original_url": "...",
+  "source_name": "...",
+  "provider": "...",
+  "published_at": "...",
+  "retrieved_at": "...",
+  "access_path": "...",
+  "quote": "..."
+}
+```
+
+---
+
+## 10. Source Click-Through Requirement
+
+Every result must preserve enough information for future reports, PPTs, HTML pages, and dashboards to link back to the original source.
+
+Each item must support:
+
+```text
+Open original webpage
+Open original video
+Open original PDF
+Open saved raw HTML
+Open saved Markdown
+Open screenshot
+Open local archived copy
+```
+
+Output exports must include clickable source links.
+
+---
+
+## 11. Output Export System
+
+The output system must be plugin-based.
+
+Supported now:
+
+```text
+JSON
+Markdown
+HTML
+```
+
+Prepare interfaces for:
+
+```text
+DOCX
+PPTX
+PDF
+CSV
+XLSX
+```
+
+Output exporters:
+
+```text
+JsonExporter
+MarkdownExporter
+HtmlExporter
+DocxExporter
+PptxExporter
+PdfExporter
+CsvExporter
+XlsxExporter
+```
+
+HTML export must include:
+
+```text
+Title
+Summary
+Source cards
+Clickable source links
+Original URL
+Retrieved time
+Provider name
+Saved raw file link if available
+Image/video/file references
+```
+
+Future PPT/DOCX exports must preserve citations and source links.
+
+---
+
+## 12. Backend APIs
+
+Required APIs:
+
+```text
+GET  /health
+
+GET  /api/providers
+POST /api/providers
+GET  /api/providers/{provider_id}
+PUT  /api/providers/{provider_id}
+DELETE /api/providers/{provider_id}
+POST /api/providers/{provider_id}/test
+
+GET  /api/routing
+PUT  /api/routing
+
+POST /api/acquire
+GET  /api/runs
+GET  /api/runs/{run_id}
+GET  /api/runs/{run_id}/items
+
+POST /api/outputs/export
+GET  /api/outputs
+GET  /api/outputs/{output_id}
+
+GET  /api/storage/raw/{item_id}
+GET  /api/storage/html/{item_id}
+GET  /api/storage/markdown/{item_id}
+GET  /api/storage/screenshot/{item_id}
+```
+
+---
+
+## 13. Frontend UI
+
+Create these pages:
+
+```text
+/
+Dashboard
+
+/providers
+Provider management
+
+/providers/new
+Add custom provider
+
+/routing
+Provider routing and fallback priority
+
+/runs
+Acquisition task history
+
+/runs/[id]
+Task detail and acquired items
+
+/outputs
+Exported outputs
+
+/settings
+Global settings
+```
+
+Provider management must support:
+
+```text
+Enable / disable
+Add provider
+Delete provider
+Edit config
+Test connection
+View last error
+View health status
+View rate limit
+```
+
+Acquisition task UI must support:
+
+```text
+Task type
+Query
+Keywords
+URLs
+Domains
+Date range
+Language
+Region
+Max results
+Max depth
+Max pages
+Save raw yes/no
+Save HTML yes/no
+Save Markdown yes/no
+Save screenshot yes/no
+Include images/videos/files/tables
+Preferred providers
+Excluded providers
+Output formats
+```
+
+---
+
+## 14. Security Requirements
+
+Implement:
+
+```text
+SSRF protection
+Private IP blocking
+localhost blocking
+metadata IP blocking
+URL scheme validation
+API key masking
+No secrets in logs
+Rate limiting
+Timeout control
+Retry control
+Provider-level isolation
+Output path sanitization
+```
+
+Blocked targets:
+
+```text
+localhost
+127.0.0.1
+0.0.0.0
+10.0.0.0/8
+172.16.0.0/12
+192.168.0.0/16
+169.254.169.254
+file://
+ftp://
+```
+
+---
+
+## 15. Windows Encoding Requirement
+
+All source code comments, logs, and terminal output should be English.
+
+Avoid Chinese comments in generated code.
+
+PowerShell scripts must use UTF-8.
+
+Python must explicitly configure stdout/stderr as UTF-8.
+
+README can include both English and Chinese sections, but scripts and runtime logs should stay English to avoid encoding issues on Windows terminals.
+
+---
+
+## 16. Integration With Other Systems
+
+Other systems should call this agent through HTTP.
+
+Example for AI information extraction system:
+
+```json
+{
+  "task_type": "news_search",
+  "query": "latest AI agent infrastructure news",
+  "max_results": 20,
+  "preferred_providers": ["newsapi", "tavily"],
+  "save_raw": true,
+  "output_formats": ["json"]
+}
+```
+
+Example for research system:
+
+```json
+{
+  "task_type": "web_search",
+  "query": "OpenAI enterprise strategy 2026",
+  "max_results": 10,
+  "max_depth": 2,
+  "preferred_providers": ["tavily"],
+  "fallback_enabled": true,
+  "output_formats": ["json", "markdown", "html"]
+}
+```
+
+Example for direct URL crawling:
+
+```json
+{
+  "task_type": "adaptive_crawl",
+  "urls": ["https://example.com/report"],
+  "max_depth": 2,
+  "render_javascript": true,
+  "save_raw": true,
+  "save_html": true,
+  "save_markdown": true,
+  "save_screenshot": true,
+  "preferred_providers": ["scrapling", "firecrawl"],
+  "output_formats": ["json", "html"]
+}
+```
+
+Example for large structured crawling:
+
+```json
+{
+  "task_type": "structured_large_crawl",
+  "urls": ["https://example.com/docs"],
+  "max_depth": 3,
+  "max_pages": 200,
+  "same_domain_only": true,
+  "preferred_providers": ["scrapy"],
+  "save_raw": true,
+  "output_formats": ["json", "markdown"]
+}
+```
+
+---
+
+## 17. Acceptance Criteria
+
+The final implementation must prove:
+
+1. The project runs on Windows local mode.
+2. The project runs in Docker mode.
+3. Backend health check works.
+4. Frontend dashboard works.
+5. Provider management UI works.
+6. A user can add a custom API provider.
+7. A user can add or configure Scrapy/Scrapling-style providers.
+8. Provider priority and fallback can be configured.
+9. `/api/acquire` accepts keyword-based search.
+10. `/api/acquire` accepts URL-based crawl.
+11. `/api/acquire` accepts max depth.
+12. `/api/acquire` accepts save_raw / save_html / save_markdown options.
+13. Results preserve original URLs.
+14. Results preserve saved raw file paths.
+15. Results preserve citations.
+16. Results preserve retrieved_at.
+17. HTML export contains clickable source links.
+18. JSON export works.
+19. Markdown export works.
+20. Existing systems can call this project by HTTP.
+
+---
+
+## 18. Implementation Phases
+
+### Phase 1: Project Skeleton
+
+Create FastAPI backend, Next.js frontend, Docker Compose, Windows scripts.
+
+### Phase 2: Core Provider System
+
+Implement:
+
+```text
+BaseProvider
+ProviderRegistry
+AcquisitionService
+Normalizer
+CitationBuilder
+StorageService
+```
+
+### Phase 3: Built-in Providers
+
+Implement provider interfaces for:
+
+```text
+Tavily
+NewsAPI
+Alpha Vantage
+SEC EDGAR
+Scrapy
+Scrapling
+Crawl4AI
+Firecrawl
+Browser Use
+Playwright
+```
+
+If API keys or heavy dependencies are unavailable, provide Fake mode without breaking tests.
+
+### Phase 4: Custom Provider UI
+
+Implement provider creation and configuration UI.
+
+### Phase 5: Acquisition Task UI
+
+Implement task submission UI with all supported input fields.
+
+### Phase 6: Output Exporters
+
+Implement:
+
+```text
+JSON
+Markdown
+HTML
+```
+
+Prepare interfaces for:
+
+```text
+DOCX
+PPTX
+PDF
+CSV
+XLSX
+```
+
+### Phase 7: Tests and Documentation
+
+Add tests and documentation.
+
+Provide Windows verification steps and Docker verification steps.
+
+---
+
+## 19. Final Delivery
+
+Return:
+
+1. Created file tree.
+2. Modified files.
+3. Startup commands.
+4. Windows verification commands.
+5. Docker verification commands.
+6. Provider list.
+7. Custom provider usage guide.
+8. Example API requests.
+9. Export output examples.
+10. Test results.

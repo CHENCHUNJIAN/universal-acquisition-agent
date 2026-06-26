@@ -1,0 +1,125 @@
+{
+  "run_id": "897a5ba419064649a762708b3e3b88d3",
+  "provider_id": "newsapi",
+  "task_type": "news_search",
+  "status": "completed",
+  "items": [
+    {
+      "item_id": "newsapi_3aa11440280e33c7",
+      "title": "NewsAPI result for latest AI agent infrastructure news",
+      "url": "https://example.com/newsapi/1",
+      "original_url": "https://example.com/newsapi/1",
+      "source_name": "NewsAPI",
+      "source_type": "news",
+      "content": "Fake mode content for news_search. Seed: latest AI agent infrastructure news.",
+      "markdown": "# NewsAPI result\n\nSeed: latest AI agent infrastructure news\n\nSource: https://example.com/newsapi/1",
+      "html": "<article><h1>NewsAPI result</h1><p>Seed: latest AI agent infrastructure news</p></article>",
+      "summary": "Fake mode summary for latest AI agent infrastructure news.",
+      "raw_json": {
+        "provider": "newsapi",
+        "seed": "latest AI agent infrastructure news",
+        "task_type": "news_search"
+      },
+      "published_at": null,
+      "retrieved_at": "2026-06-25T10:31:29.291233+00:00",
+      "author": null,
+      "language": "zh",
+      "images": [],
+      "videos": [],
+      "files": [],
+      "tables": [],
+      "raw_file_path": "storage\\raw\\newsapi_3aa11440280e33c7.json",
+      "html_file_path": "storage\\normalized\\newsapi_3aa11440280e33c7.html",
+      "markdown_file_path": "storage\\normalized\\newsapi_3aa11440280e33c7.md",
+      "screenshot_path": null,
+      "credibility_score": null,
+      "citation": {
+        "title": "NewsAPI result for latest AI agent infrastructure news",
+        "url": "https://example.com/newsapi/1",
+        "original_url": "https://example.com/newsapi/1",
+        "source_name": "NewsAPI",
+        "provider": "newsapi",
+        "published_at": null,
+        "retrieved_at": "2026-06-25T10:31:29.291233+00:00",
+        "access_path": "storage\\raw\\newsapi_3aa11440280e33c7.json",
+        "quote": "Fake mode content for news_search. Seed: latest AI agent infrastructure news."
+      },
+      "metadata": {
+        "fake_mode": true,
+        "max_depth": 1,
+        "max_pages": 20,
+        "provider_id": "newsapi"
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "output_id": "json_2afcd9f47760456a806cc563807e5063",
+      "run_id": "897a5ba419064649a762708b3e3b88d3",
+      "format": "json",
+      "title": "news_search",
+      "file_path": "storage\\outputs\\json_2afcd9f47760456a806cc563807e5063.json",
+      "created_at": "2026-06-25T10:31:29.301769+00:00"
+    },
+    {
+      "output_id": "markdown_600f61b617f74d0e9c5c9848029fd5bb",
+      "run_id": "897a5ba419064649a762708b3e3b88d3",
+      "format": "markdown",
+      "title": "Acquisition Run 897a5ba419064649a762708b3e3b88d3",
+      "file_path": "storage\\outputs\\markdown_600f61b617f74d0e9c5c9848029fd5bb.md",
+      "created_at": "2026-06-25T10:31:29.306303+00:00"
+    },
+    {
+      "output_id": "html_2f220b58d69c49b1b2ebccc0e2913bda",
+      "run_id": "897a5ba419064649a762708b3e3b88d3",
+      "format": "html",
+      "title": "Acquisition Run 897a5ba419064649a762708b3e3b88d3",
+      "file_path": "storage\\outputs\\html_2f220b58d69c49b1b2ebccc0e2913bda.html",
+      "created_at": "2026-06-25T10:31:29.364811+00:00"
+    }
+  ],
+  "errors": [],
+  "created_at": "2026-06-25T10:31:29.296565+00:00",
+  "request": {
+    "task_type": "news_search",
+    "query": "latest AI agent infrastructure news",
+    "keywords": [],
+    "urls": [],
+    "domains": [],
+    "exclude_domains": [],
+    "max_results": 2,
+    "max_depth": 1,
+    "max_pages": 20,
+    "date_from": null,
+    "date_to": null,
+    "language": "zh",
+    "region": null,
+    "symbols": [],
+    "company_names": [],
+    "crawl_mode": "auto",
+    "render_javascript": false,
+    "follow_links": false,
+    "same_domain_only": true,
+    "save_raw": true,
+    "save_html": true,
+    "save_markdown": true,
+    "save_screenshot": false,
+    "save_pdf": false,
+    "include_images": true,
+    "include_tables": true,
+    "include_videos": true,
+    "include_files": true,
+    "preferred_providers": [
+      "newsapi",
+      "tavily"
+    ],
+    "excluded_providers": [],
+    "fallback_enabled": true,
+    "output_formats": [
+      "json",
+      "markdown",
+      "html"
+    ],
+    "metadata": {}
+  }
+}

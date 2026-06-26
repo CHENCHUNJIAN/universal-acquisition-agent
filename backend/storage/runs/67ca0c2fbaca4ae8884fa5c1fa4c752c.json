@@ -1,0 +1,53 @@
+{
+  "run_id": "67ca0c2fbaca4ae8884fa5c1fa4c752c",
+  "provider_id": "sec_edgar",
+  "task_type": "company_filings",
+  "status": "failed",
+  "items": [],
+  "outputs": [],
+  "errors": [
+    "Provider: SEC EDGAR\nStatus: CONFIGURATION_REQUIRED\n\nPlease complete provider configuration."
+  ],
+  "created_at": "2026-06-26T09:59:48.978213+00:00",
+  "request": {
+    "task_type": "company_filings",
+    "query": "AI agent infrastructure",
+    "keywords": [
+      "ai应用"
+    ],
+    "urls": [],
+    "domains": [],
+    "exclude_domains": [],
+    "max_results": 5,
+    "max_depth": 1,
+    "max_pages": 20,
+    "date_from": null,
+    "date_to": null,
+    "language": "zh",
+    "region": null,
+    "symbols": [],
+    "company_names": [],
+    "crawl_mode": "auto",
+    "render_javascript": false,
+    "follow_links": false,
+    "same_domain_only": true,
+    "save_raw": true,
+    "save_html": true,
+    "save_markdown": true,
+    "save_screenshot": false,
+    "save_pdf": false,
+    "include_images": true,
+    "include_tables": true,
+    "include_videos": true,
+    "include_files": true,
+    "preferred_providers": [],
+    "excluded_providers": [],
+    "fallback_enabled": true,
+    "output_formats": [
+      "json",
+      "markdown",
+      "html"
+    ],
+    "metadata": {}
+  }
+}

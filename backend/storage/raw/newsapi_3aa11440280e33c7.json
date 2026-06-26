@@ -1,0 +1,47 @@
+{
+  "item_id": "newsapi_3aa11440280e33c7",
+  "title": "NewsAPI result for latest AI agent infrastructure news",
+  "url": "https://example.com/newsapi/1",
+  "original_url": "https://example.com/newsapi/1",
+  "source_name": "NewsAPI",
+  "source_type": "news",
+  "content": "Fake mode content for news_search. Seed: latest AI agent infrastructure news.",
+  "markdown": "# NewsAPI result\n\nSeed: latest AI agent infrastructure news\n\nSource: https://example.com/newsapi/1",
+  "html": "<article><h1>NewsAPI result</h1><p>Seed: latest AI agent infrastructure news</p></article>",
+  "summary": "Fake mode summary for latest AI agent infrastructure news.",
+  "raw_json": {
+    "provider": "newsapi",
+    "seed": "latest AI agent infrastructure news",
+    "task_type": "news_search"
+  },
+  "published_at": null,
+  "retrieved_at": "2026-06-25T10:31:29.291233+00:00",
+  "author": null,
+  "language": "zh",
+  "images": [],
+  "videos": [],
+  "files": [],
+  "tables": [],
+  "raw_file_path": null,
+  "html_file_path": null,
+  "markdown_file_path": null,
+  "screenshot_path": null,
+  "credibility_score": null,
+  "citation": {
+    "title": "NewsAPI result for latest AI agent infrastructure news",
+    "url": "https://example.com/newsapi/1",
+    "original_url": "https://example.com/newsapi/1",
+    "source_name": "NewsAPI",
+    "provider": "newsapi",
+    "published_at": null,
+    "retrieved_at": "2026-06-25T10:31:29.291233+00:00",
+    "access_path": "https://example.com/newsapi/1",
+    "quote": "Fake mode content for news_search. Seed: latest AI agent infrastructure news."
+  },
+  "metadata": {
+    "fake_mode": true,
+    "max_depth": 1,
+    "max_pages": 20,
+    "provider_id": "newsapi"
+  }
+}

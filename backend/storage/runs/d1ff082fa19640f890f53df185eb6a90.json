@@ -1,0 +1,124 @@
+{
+  "run_id": "d1ff082fa19640f890f53df185eb6a90",
+  "provider_id": "newsapi",
+  "task_type": "news_search",
+  "status": "completed",
+  "items": [
+    {
+      "item_id": "newsapi_311f3dc0689b12dd",
+      "title": "NewsAPI result for 国外AI发展情况",
+      "url": "https://example.com/newsapi/1",
+      "original_url": "https://example.com/newsapi/1",
+      "source_name": "NewsAPI",
+      "source_type": "news",
+      "content": "Fake mode content for news_search. Seed: 国外AI发展情况.",
+      "markdown": "# NewsAPI result\n\nSeed: 国外AI发展情况\n\nSource: https://example.com/newsapi/1",
+      "html": "<article><h1>NewsAPI result</h1><p>Seed: 国外AI发展情况</p></article>",
+      "summary": "Fake mode summary for 国外AI发展情况.",
+      "raw_json": {
+        "provider": "newsapi",
+        "seed": "国外AI发展情况",
+        "task_type": "news_search"
+      },
+      "published_at": null,
+      "retrieved_at": "2026-06-26T08:02:29.158010+00:00",
+      "author": null,
+      "language": "zh",
+      "images": [],
+      "videos": [],
+      "files": [],
+      "tables": [],
+      "raw_file_path": "storage\\raw\\newsapi_311f3dc0689b12dd.json",
+      "html_file_path": "storage\\normalized\\newsapi_311f3dc0689b12dd.html",
+      "markdown_file_path": "storage\\normalized\\newsapi_311f3dc0689b12dd.md",
+      "screenshot_path": null,
+      "credibility_score": null,
+      "citation": {
+        "title": "NewsAPI result for 国外AI发展情况",
+        "url": "https://example.com/newsapi/1",
+        "original_url": "https://example.com/newsapi/1",
+        "source_name": "NewsAPI",
+        "provider": "newsapi",
+        "published_at": null,
+        "retrieved_at": "2026-06-26T08:02:29.158010+00:00",
+        "access_path": "storage\\raw\\newsapi_311f3dc0689b12dd.json",
+        "quote": "Fake mode content for news_search. Seed: 国外AI发展情况."
+      },
+      "metadata": {
+        "fake_mode": true,
+        "max_depth": 1,
+        "max_pages": 20,
+        "provider_id": "newsapi"
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "output_id": "json_7ae9cddf4e424190b7ac79e2737bcab5",
+      "run_id": "d1ff082fa19640f890f53df185eb6a90",
+      "format": "json",
+      "title": "news_search",
+      "file_path": "storage\\outputs\\json_7ae9cddf4e424190b7ac79e2737bcab5.json",
+      "created_at": "2026-06-26T08:02:29.344555+00:00"
+    },
+    {
+      "output_id": "markdown_4099d88f2daf4c7db9a4da639ed7a6ac",
+      "run_id": "d1ff082fa19640f890f53df185eb6a90",
+      "format": "markdown",
+      "title": "Acquisition Run d1ff082fa19640f890f53df185eb6a90",
+      "file_path": "storage\\outputs\\markdown_4099d88f2daf4c7db9a4da639ed7a6ac.md",
+      "created_at": "2026-06-26T08:02:29.351093+00:00"
+    },
+    {
+      "output_id": "html_1c62dd108e29408fb53bc1e4ee2c0b97",
+      "run_id": "d1ff082fa19640f890f53df185eb6a90",
+      "format": "html",
+      "title": "Acquisition Run d1ff082fa19640f890f53df185eb6a90",
+      "file_path": "storage\\outputs\\html_1c62dd108e29408fb53bc1e4ee2c0b97.html",
+      "created_at": "2026-06-26T08:02:29.408766+00:00"
+    }
+  ],
+  "errors": [],
+  "created_at": "2026-06-26T08:02:29.227393+00:00",
+  "request": {
+    "task_type": "news_search",
+    "query": "latest AI agent infrastructure news",
+    "keywords": [
+      "国外AI发展情况"
+    ],
+    "urls": [],
+    "domains": [],
+    "exclude_domains": [],
+    "max_results": 5,
+    "max_depth": 1,
+    "max_pages": 20,
+    "date_from": null,
+    "date_to": null,
+    "language": "zh",
+    "region": "",
+    "symbols": [],
+    "company_names": [],
+    "crawl_mode": "auto",
+    "render_javascript": false,
+    "follow_links": false,
+    "same_domain_only": true,
+    "save_raw": true,
+    "save_html": true,
+    "save_markdown": true,
+    "save_screenshot": false,
+    "save_pdf": false,
+    "include_images": true,
+    "include_tables": true,
+    "include_videos": true,
+    "include_files": true,
+    "preferred_providers": [],
+    "excluded_providers": [],
+    "fallback_enabled": true,
+    "output_formats": [
+      "json",
+      "markdown",
+      "html"
+    ],
+    "metadata": {}
+  }
+}

@@ -1,0 +1,759 @@
+# Codex Instruction: Upgrade Existing Project to UIAP V2 Architecture Baseline
+
+## 0. Important
+
+Continue working on the existing project:
+
+```text
+D:\learn\AI\universal-acquisition-agent
+```
+
+Do not create a new project.
+
+This is a V2 architecture upgrade of the existing working system.
+
+Keep the current working features:
+
+* FastAPI backend
+* Next.js frontend
+* Windows scripts
+* Docker Compose
+* Provider registry
+* Routing
+* `/api/acquire`
+* JSON / Markdown / HTML exports
+* temporary storage
+* citation
+* SSRF guard
+
+## 1. Product Definition
+
+Rename the product conceptually to:
+
+```text
+Universal Information Acquisition Platform
+UIAP
+```
+
+UIAP is not only a crawler, not only an internal module, and not only a plugin for two systems.
+
+It is an independent platform that provides unified, extensible, real information acquisition capability.
+
+UIAP handles:
+
+1. Connecting to data sources.
+2. Fetching data from public web, professional APIs, custom APIs, URLs, and authorized browser actions.
+3. Normalizing acquired results.
+4. Preserving source URLs and citations.
+5. Temporarily storing raw and normalized artifacts.
+6. Returning data through APIs.
+7. Exporting downloadable files.
+
+UIAP does not handle:
+
+1. Long-term business database.
+2. Long-term vector database.
+3. Enterprise knowledge governance.
+4. Full report-writing business logic.
+5. Permanent data warehouse.
+
+External systems are responsible for saving returned data into their own databases if needed.
+
+## 2. Architecture Layers
+
+Organize the platform around these layers:
+
+```text
+Layer 6 Product API
+Layer 5 Workflow Engine
+Layer 4 Capability Engine
+Layer 3 Connector Layer
+Layer 2 Provider Layer
+Layer 1 Infrastructure
+```
+
+### Layer 1 Infrastructure
+
+Includes:
+
+* config
+* logging
+* security
+* SSRF guard
+* temporary storage
+* export
+* health check
+* normalization
+* citation
+* retention cleanup
+* cost and quota tracking
+
+### Layer 2 Provider Layer
+
+Providers are low-level integrations.
+
+Examples:
+
+* Tavily
+* SerpAPI
+* NewsAPI
+* Alpha Vantage
+* SEC EDGAR
+* Scrapy
+* Scrapling
+* Crawl4AI
+* Firecrawl
+* Browser Use
+* Playwright
+* Custom API
+* Custom Search
+
+Provider only handles:
+
+* connect
+* authenticate
+* execute
+* return raw result
+
+### Layer 3 Connector Layer
+
+Connector manages connection lifecycle.
+
+Responsibilities:
+
+* API key
+* OAuth
+* authentication
+* permission
+* incremental fetch
+* sync
+* webhook support, reserved for future
+
+Examples:
+
+* GitHub Connector
+* Hugging Face Connector
+* arXiv Connector
+* OpenAlex Connector
+* Notion Connector
+* SharePoint Connector
+* Google Drive Connector
+
+### Layer 4 Capability Layer
+
+Capabilities represent business-level acquisition.
+
+Examples:
+
+* acquire_news
+* acquire_website
+* acquire_company
+* acquire_financial_data
+* acquire_repository
+* acquire_academic_paper
+* acquire_policy
+* acquire_patent
+* acquire_media
+* acquire_dataset
+
+External systems should request capabilities, not providers.
+
+### Layer 5 Workflow Engine
+
+Workflow combines capabilities.
+
+Examples:
+
+* collect_ai_news
+* research_ai_company
+* research_topic
+* crawl_url
+* fetch_financial_data
+* monitor_ai_sources
+
+### Layer 6 Product API
+
+External users and external systems call simple APIs.
+
+Example:
+
+```json
+{
+  "intent": "collect_ai_news",
+  "target": "AI agent infrastructure",
+  "limit": 10,
+  "output_formats": ["json", "html"]
+}
+```
+
+Callers should not need to specify:
+
+* provider
+* routing
+* max_depth
+* save_raw
+* save_html
+* fallback
+* low-level crawler config
+
+Keep `/api/acquire` as Developer / Advanced API only.
+
+## 3. Real-First Provider Policy
+
+Real providers are the default.
+
+Fake mode must not be the default execution path.
+
+If a real provider is unavailable, return clear setup guidance.
+
+Provider lifecycle states:
+
+```text
+NOT_INSTALLED
+INSTALLED
+CONFIGURATION_REQUIRED
+API_KEY_REQUIRED
+AUTHENTICATION_FAILED
+HEALTH_CHECK_FAILED
+READY
+```
+
+Rules:
+
+1. Do not silently return fake data.
+2. Do not silently replace real providers with fake providers.
+3. Fake mode may exist only under Developer Testing.
+4. Public APIs and Home UI must use real providers only.
+5. If a provider is not ready, return actionable error.
+
+Example error:
+
+```json
+{
+  "status": "configuration_required",
+  "provider": "newsapi",
+  "state": "API_KEY_REQUIRED",
+  "message": "NewsAPI requires an API key. Please configure it in Developer / Providers."
+}
+```
+
+## 4. Provider System
+
+Keep built-in providers.
+
+Also support user-added providers.
+
+User-added providers may be:
+
+* professional paid APIs
+* enterprise internal APIs
+* open-source crawling tools
+* browser automation services
+* custom HTTP APIs
+* URL-based services
+
+Every provider must be:
+
+* addable
+* editable
+* removable
+* enable/disable configurable
+* testable
+* assignable to intents/workflows
+* prioritized
+* fallback configurable
+
+## 5. Product API
+
+Add high-level API:
+
+```text
+POST /api/tasks/submit
+GET  /api/tasks
+GET  /api/tasks/{task_id}
+GET  /api/tasks/{task_id}/result
+```
+
+Request schema:
+
+```json
+{
+  "intent": "collect_ai_news",
+  "target": "AI agent infrastructure",
+  "keywords": [],
+  "category": null,
+  "scope": {
+    "date_from": null,
+    "date_to": null,
+    "language": "zh",
+    "region": null,
+    "limit": 10
+  },
+  "urls": [],
+  "platforms": [],
+  "preferred_data_sources": [],
+  "output_formats": ["json", "markdown", "html"],
+  "browser_authorization": {
+    "enabled": false,
+    "mode": "manual_approve",
+    "allowed_domains": [],
+    "allow_login": false,
+    "allow_click": true,
+    "allow_download": true,
+    "allow_form_submit": false
+  },
+  "advanced_overrides": {}
+}
+```
+
+Supported intents:
+
+```text
+collect_ai_news
+research_ai_company
+research_ai_model
+research_ai_product
+research_ai_paper
+research_ai_policy
+research_ai_investment
+monitor_ai_sources
+research_topic
+crawl_url
+fetch_financial_data
+collect_media
+custom
+```
+
+## 6. Workflow Engine
+
+Add:
+
+```text
+backend/app/acquisition/workflows/
+  schemas.py
+  templates.py
+  engine.py
+  intent_router.py
+```
+
+WorkflowTemplate fields:
+
+```text
+template_id
+name
+description
+intent
+required_inputs
+default_scope
+workflow_steps
+output_defaults
+enabled
+source_reliability_policy
+cost_policy
+```
+
+Built-in workflows:
+
+### collect_ai_news
+
+Workflow:
+
+```text
+news_search via NewsAPI
+fallback web_search via Tavily
+crawl top source URLs via Crawl4AI if available
+normalize
+deduplicate
+export
+```
+
+### research_ai_company
+
+Workflow:
+
+```text
+web_search via Tavily
+company_filings via SEC EDGAR if applicable
+financial_data via Alpha Vantage if applicable
+official website crawl
+GitHub / Hugging Face source if discovered
+normalize
+deduplicate
+export
+```
+
+### research_ai_paper
+
+Workflow:
+
+```text
+academic search via arXiv/OpenAlex/Semantic Scholar if configured
+fallback web_search via Tavily
+fetch paper metadata
+fetch PDF if allowed
+normalize
+citation
+export
+```
+
+### crawl_url
+
+Workflow:
+
+```text
+web_crawl via Crawl4AI
+fallback adaptive_crawl via Scrapling
+fallback Firecrawl
+save raw/html/markdown by default
+export
+```
+
+### fetch_financial_data
+
+Workflow:
+
+```text
+financial_data via Alpha Vantage
+company_filings via SEC EDGAR
+custom financial API if configured
+export
+```
+
+## 7. AI Industry Domain Pack
+
+Add first built-in domain pack:
+
+```text
+AI Industry Pack
+```
+
+It should include intents:
+
+* collect_ai_news
+* research_ai_company
+* research_ai_model
+* research_ai_product
+* research_ai_paper
+* research_ai_policy
+* research_ai_investment
+* monitor_ai_sources
+
+Default data sources:
+
+* NewsAPI
+* Tavily
+* SerpAPI
+* arXiv
+* GitHub
+* Hugging Face
+* Papers with Code
+* OpenAlex / Semantic Scholar, if easy to add as configurable connectors
+* company official websites
+* company blogs
+* SEC EDGAR
+* Alpha Vantage
+* custom API provider
+
+If a default source is not configured, mark it as setup required instead of faking results.
+
+## 8. Source Catalog
+
+Add a Source Catalog.
+
+Categories:
+
+```text
+AI
+Financial
+Academic
+Government
+Patent
+Media
+Enterprise
+Developer
+```
+
+Every source should display:
+
+* source_id
+* name
+* category
+* provider_type
+* connector_type
+* authentication type
+* configuration status
+* provider lifecycle state
+* health status
+* documentation URL
+* enabled
+* supported intents
+* supported capabilities
+
+APIs:
+
+```text
+GET /api/sources
+GET /api/sources/{source_id}
+POST /api/sources/{source_id}/configure
+POST /api/sources/{source_id}/test
+```
+
+UI:
+
+```text
+/source-catalog
+```
+
+## 9. Source Reliability
+
+Add source reliability scoring.
+
+Reliability levels:
+
+```text
+A - official sources, regulators, government, SEC, company official websites
+B - professional databases, mainstream media, academic databases
+C - community sources, blogs, GitHub issues, forums
+D - social media, unverified user-generated content
+```
+
+Every acquired item should include:
+
+```json
+{
+  "source_reliability": {
+    "level": "A|B|C|D",
+    "reason": "...",
+    "source_type": "official|professional|media|community|social|unknown"
+  }
+}
+```
+
+Workflow should prefer higher reliability sources by default.
+
+The user can override reliability policy in advanced mode.
+
+## 10. Cost and Quota Manager
+
+Add a Cost & Quota Manager.
+
+Each provider/source should track:
+
+* free quota
+* paid quota
+* requests used
+* daily limit
+* monthly limit
+* estimated cost
+* last reset time
+* rate limit status
+* over-quota status
+
+Provider config should support:
+
+```json
+{
+  "quota": {
+    "daily_limit": null,
+    "monthly_limit": null,
+    "cost_per_request": null,
+    "currency": "USD"
+  }
+}
+```
+
+If a provider is over quota:
+
+1. Do not call it.
+2. Return warning.
+3. Try fallback provider if available.
+
+Add APIs:
+
+```text
+GET /api/quota
+GET /api/quota/{provider_id}
+```
+
+UI:
+
+```text
+Developer / Cost & Quota
+```
+
+## 11. Browser Authorization
+
+Browser automation is optional and must be explicitly authorized.
+
+Rules:
+
+1. Browser automation disabled by default.
+2. Login requires explicit authorization.
+3. Form submit requires explicit authorization.
+4. Download requires explicit authorization.
+5. Browser steps must be logged.
+6. SSRF guard remains active.
+7. Allowed domains are required for browser automation.
+
+APIs:
+
+```text
+GET /api/browser/policies
+PUT /api/browser/policies
+```
+
+## 12. Temporary Storage and Retention
+
+UIAP only stores temporary artifacts.
+
+Supported artifacts:
+
+* raw
+* normalized
+* screenshots
+* outputs
+
+Retention policy:
+
+* keep for 1 day
+* keep for 7 days
+* keep for 30 days
+* keep forever manually
+* delete after download
+
+Add:
+
+```text
+GET /api/storage/policy
+PUT /api/storage/policy
+POST /api/storage/cleanup
+```
+
+Add Windows cleanup script:
+
+```text
+scripts/windows/cleanup-storage.ps1
+```
+
+## 13. Output
+
+Current formats:
+
+* JSON
+* Markdown
+* HTML
+
+Future reserved formats:
+
+* DOCX
+* PPTX
+* PDF
+* CSV
+* XLSX
+
+Every output must preserve:
+
+* citation
+* original_url
+* retrieved_at
+* provider
+* source_reliability
+* downloadable artifact paths
+
+## 14. UI Refactor
+
+Normal navigation:
+
+```text
+Home
+Templates
+Source Catalog
+History
+Outputs
+```
+
+Developer navigation:
+
+```text
+Developer / Providers
+Developer / Add Provider
+Developer / Routing
+Developer / Advanced Acquire
+Developer / Browser Authorization
+Developer / Cost & Quota
+Developer / Settings
+Developer / Logs
+```
+
+Home page should be simple:
+
+```text
+What do you want to collect?
+
+Input box
+
+Intent selector:
+AI News
+AI Company
+AI Model
+AI Product
+AI Paper
+AI Policy
+AI Investment
+Topic Research
+URL Crawl
+Financial Data
+
+Optional:
+keywords
+date range
+URL
+output format
+
+Run
+```
+
+Do not show provider, routing, max_depth, save_raw, save_html, fallback on Home.
+
+## 15. Documentation
+
+Add or update:
+
+```text
+docs/UIAP_ARCHITECTURE.md
+docs/UIAP_PRODUCT_BOUNDARY.md
+docs/UIAP_PRODUCT_API.md
+docs/UIAP_SOURCE_CATALOG.md
+docs/UIAP_PROVIDER_LIFECYCLE.md
+docs/UIAP_COST_QUOTA.md
+docs/UIAP_AI_INDUSTRY_PACK.md
+```
+
+Add this design principle to README:
+
+```text
+UIAP is capability-oriented, not provider-oriented.
+
+External systems request business capabilities, such as collect AI news or research a company.
+UIAP is responsible for selecting, orchestrating, and managing the underlying providers, connectors, workflows, outputs, source reliability, and cost control.
+```
+
+## 16. Acceptance Criteria
+
+1. Existing project continues to run on Windows.
+2. Docker Compose config remains valid.
+3. Existing `/api/acquire` still works as Developer Advanced API.
+4. New `/api/tasks/submit` works with intent + target.
+5. Home page is simple and intent-based.
+6. Providers remain configurable and user-addable.
+7. Fake mode is not used by default.
+8. If provider is not ready, return setup-required status.
+9. Source Catalog page exists.
+10. AI Industry Pack exists.
+11. Workflow templates exist.
+12. Source reliability is attached to acquisition items.
+13. Cost and quota model exists.
+14. Temporary storage retention policy exists.
+15. JSON / Markdown / HTML export still works.
+16. Windows terminal output remains UTF-8 safe.
+17. Runtime logs and code comments remain English.

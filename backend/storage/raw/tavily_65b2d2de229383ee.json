@@ -1,0 +1,47 @@
+{
+  "item_id": "tavily_65b2d2de229383ee",
+  "title": "Tavily result for 国外AI发展情况",
+  "url": "https://example.com/tavily/1",
+  "original_url": "https://example.com/tavily/1",
+  "source_name": "Tavily",
+  "source_type": "search",
+  "content": "Fake mode content for web_search. Seed: 国外AI发展情况.",
+  "markdown": "# Tavily result\n\nSeed: 国外AI发展情况\n\nSource: https://example.com/tavily/1",
+  "html": "<article><h1>Tavily result</h1><p>Seed: 国外AI发展情况</p></article>",
+  "summary": "Fake mode summary for 国外AI发展情况.",
+  "raw_json": {
+    "provider": "tavily",
+    "seed": "国外AI发展情况",
+    "task_type": "web_search"
+  },
+  "published_at": null,
+  "retrieved_at": "2026-06-26T06:18:09.170340+00:00",
+  "author": null,
+  "language": "zh",
+  "images": [],
+  "videos": [],
+  "files": [],
+  "tables": [],
+  "raw_file_path": null,
+  "html_file_path": null,
+  "markdown_file_path": null,
+  "screenshot_path": null,
+  "credibility_score": null,
+  "citation": {
+    "title": "Tavily result for 国外AI发展情况",
+    "url": "https://example.com/tavily/1",
+    "original_url": "https://example.com/tavily/1",
+    "source_name": "Tavily",
+    "provider": "tavily",
+    "published_at": null,
+    "retrieved_at": "2026-06-26T06:18:09.170340+00:00",
+    "access_path": "https://example.com/tavily/1",
+    "quote": "Fake mode content for web_search. Seed: 国外AI发展情况."
+  },
+  "metadata": {
+    "fake_mode": true,
+    "max_depth": 1,
+    "max_pages": 20,
+    "provider_id": "tavily"
+  }
+}

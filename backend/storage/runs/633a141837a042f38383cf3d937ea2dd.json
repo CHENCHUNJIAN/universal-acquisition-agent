@@ -1,0 +1,56 @@
+{
+  "run_id": "633a141837a042f38383cf3d937ea2dd",
+  "provider_id": "tavily",
+  "task_type": "news_search",
+  "status": "failed",
+  "items": [],
+  "outputs": [],
+  "errors": [
+    "Provider: NewsAPI\nStatus: API_KEY_REQUIRED\n\nPlease configure an API key.",
+    "Provider: Tavily\nStatus: API_KEY_REQUIRED\n\nPlease configure an API key."
+  ],
+  "created_at": "2026-06-26T10:24:57.366259+00:00",
+  "request": {
+    "task_type": "news_search",
+    "query": "AI agent infrastructure",
+    "keywords": [
+      "AI应用"
+    ],
+    "urls": [
+      "https://news.google.com/home?hl=ja&gl=JP&ceid=JP:ja"
+    ],
+    "domains": [],
+    "exclude_domains": [],
+    "max_results": 5,
+    "max_depth": 1,
+    "max_pages": 20,
+    "date_from": null,
+    "date_to": null,
+    "language": "zh",
+    "region": null,
+    "symbols": [],
+    "company_names": [],
+    "crawl_mode": "auto",
+    "render_javascript": false,
+    "follow_links": false,
+    "same_domain_only": true,
+    "save_raw": true,
+    "save_html": true,
+    "save_markdown": true,
+    "save_screenshot": false,
+    "save_pdf": false,
+    "include_images": true,
+    "include_tables": true,
+    "include_videos": true,
+    "include_files": true,
+    "preferred_providers": [],
+    "excluded_providers": [],
+    "fallback_enabled": true,
+    "output_formats": [
+      "json",
+      "markdown",
+      "html"
+    ],
+    "metadata": {}
+  }
+}

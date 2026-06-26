@@ -1,0 +1,389 @@
+# Codex Instruction: Upgrade Universal Acquisition Agent to V2 Intent + Workflow Platform
+
+The current infrastructure is working:
+
+* `/api/providers` returns built-in providers.
+* `/api/routing` returns default routing.
+* `/api/acquire` works.
+* JSON / Markdown / HTML outputs are generated.
+* Storage paths, citation, retrieved_at, original_url are present.
+* Fake mode works.
+
+Now upgrade the project from low-level acquisition API to an intent-based workflow platform.
+
+## 1. Main Goal
+
+External callers should not need to specify low-level parameters such as:
+
+* provider
+* task_type
+* max_depth
+* max_pages
+* save_raw
+* save_html
+* save_markdown
+* fallback
+* routing
+
+External callers should call intent.
+
+Example:
+
+```json
+{
+  "intent": "collect_news",
+  "target": "AI agent infrastructure",
+  "output_formats": ["json", "html"]
+}
+```
+
+The platform should automatically decide:
+
+* workflow
+* task types
+* providers
+* fallback
+* save options
+* output strategy
+
+Keep `/api/acquire` as an advanced developer API.
+
+## 2. Add High-Level APIs
+
+Add:
+
+```text
+POST /api/tasks/submit
+GET  /api/tasks
+GET  /api/tasks/{task_id}
+GET  /api/tasks/{task_id}/result
+
+GET  /api/templates
+GET  /api/templates/{template_id}
+```
+
+## 3. Task Submit Schema
+
+Create a new schema:
+
+```python
+class TaskSubmitRequest(BaseModel):
+    intent: str
+    target: str | None = None
+    keywords: list[str] = []
+    category: str | None = None
+    scope: dict = {}
+    urls: list[str] = []
+    platforms: list[str] = []
+    preferred_data_sources: list[str] = []
+    output_formats: list[str] = ["json", "markdown", "html"]
+    browser_authorization: dict | None = None
+    advanced_overrides: dict = {}
+```
+
+Supported intents:
+
+```text
+collect_news
+research_topic
+research_company
+crawl_url
+fetch_financial_data
+collect_media
+custom
+```
+
+## 4. Add Workflow Template System
+
+Create:
+
+```text
+backend/app/acquisition/workflows/
+  schemas.py
+  templates.py
+  engine.py
+  intent_router.py
+```
+
+WorkflowTemplate fields:
+
+```text
+template_id
+name
+description
+intent
+required_inputs
+default_scope
+workflow_steps
+output_defaults
+enabled
+```
+
+## 5. Built-in Workflow Templates
+
+### collect_news
+
+Input:
+
+* target or keywords
+
+Default workflow:
+
+```text
+news_search via NewsAPI
+fallback web_search via Tavily
+crawl top URLs via Crawl4AI
+normalize
+deduplicate
+export
+```
+
+### research_topic
+
+Input:
+
+* target
+
+Default workflow:
+
+```text
+web_search via Tavily
+crawl top URLs via Crawl4AI
+fallback Scrapling / Firecrawl
+normalize
+deduplicate
+export
+```
+
+### research_company
+
+Input:
+
+* company name or ticker
+
+Default workflow:
+
+```text
+web_search via Tavily
+company_filings via SEC EDGAR
+financial_data via Alpha Vantage
+official website crawl if discovered
+normalize
+deduplicate
+export
+```
+
+### crawl_url
+
+Input:
+
+* urls
+
+Default workflow:
+
+```text
+web_crawl via Crawl4AI
+fallback adaptive_crawl via Scrapling
+fallback Firecrawl
+save raw/html/markdown by default
+export
+```
+
+### fetch_financial_data
+
+Input:
+
+* company name or ticker
+
+Default workflow:
+
+```text
+financial_data via Alpha Vantage
+company_filings via SEC EDGAR
+custom financial API fallback if configured
+export
+```
+
+### collect_media
+
+Input:
+
+* URL, keyword, or platform
+
+Default workflow:
+
+```text
+media_fetch via YouTube or Podcast provider
+extract metadata
+extract transcript if available
+export
+```
+
+## 6. Preferred Data Source Logic
+
+If caller provides:
+
+```json
+{
+  "preferred_data_sources": ["alpha_vantage", "sec_edgar"]
+}
+```
+
+Use those providers first if enabled.
+
+If preferred source is missing or disabled, return warning:
+
+```text
+Preferred data source xxx is not configured or disabled. Fallback provider was used.
+```
+
+## 7. Browser Authorization
+
+Browser automation must be opt-in.
+
+Add browser policy support:
+
+```json
+{
+  "enabled": false,
+  "mode": "manual_approve",
+  "allowed_domains": [],
+  "allow_login": false,
+  "allow_click": true,
+  "allow_download": true,
+  "allow_form_submit": false
+}
+```
+
+Rules:
+
+* Browser automation disabled by default.
+* Login requires explicit authorization.
+* Form submit requires explicit authorization.
+* Download requires explicit authorization.
+* Browser steps must be logged.
+* SSRF guard remains active.
+
+Add APIs:
+
+```text
+GET /api/browser/policies
+PUT /api/browser/policies
+```
+
+## 8. UI Refactor
+
+The current Dashboard is too technical.
+
+Refactor UI into two levels.
+
+### Normal User Pages
+
+Navigation:
+
+```text
+Home
+Templates
+History
+Outputs
+```
+
+Home page should show:
+
+```text
+What do you want to collect?
+
+[input box]
+
+Intent:
+News / Topic Research / Company Research / URL Crawl / Financial Data / Media
+
+Optional:
+Keywords
+Date range
+URLs
+Output formats
+
+[Run]
+```
+
+Do not show provider, routing, max_depth, save_raw, save_html, save_markdown on Home.
+
+### Developer Pages
+
+Move these into Developer section:
+
+```text
+Developer / Providers
+Developer / Add Provider
+Developer / Routing
+Developer / Advanced Acquire
+Developer / Browser Authorization
+Developer / Settings
+Developer / Logs
+```
+
+The current complex acquisition form should become:
+
+```text
+Developer / Advanced Acquire
+```
+
+## 9. Keep Existing Working Features
+
+Do not break:
+
+* `/api/providers`
+* `/api/routing`
+* `/api/acquire`
+* storage/raw
+* storage/normalized
+* storage/outputs
+* JSON exporter
+* Markdown exporter
+* HTML exporter
+* Fake mode
+* Windows scripts
+* Docker Compose
+
+## 10. Acceptance Criteria
+
+1. `POST /api/tasks/submit` works with only `intent + target`.
+2. `collect_news` works without specifying provider.
+3. `research_topic` works without specifying provider.
+4. `research_company` works without specifying provider.
+5. `crawl_url` works with only URL.
+6. `fetch_financial_data` works with company name or ticker.
+7. Preferred data sources can override default priority.
+8. Browser automation requires explicit authorization.
+9. Home page is simple and non-technical.
+10. Advanced Acquire still exposes full low-level parameters.
+11. Existing `/api/acquire` tests continue to pass.
+12. All outputs preserve citation, original_url, retrieved_at, and file paths.
+13. Runtime logs and source code comments remain English for Windows UTF-8 safety.
+
+## 11. Add Tests
+
+Add tests for:
+
+```text
+POST /api/tasks/submit collect_news
+POST /api/tasks/submit research_topic
+POST /api/tasks/submit research_company
+POST /api/tasks/submit crawl_url
+GET /api/templates
+GET /api/templates/{template_id}
+Existing /api/acquire still passes
+```
+
+## 12. Final Report
+
+After implementation, return:
+
+1. Modified file list.
+2. New API examples.
+3. Frontend page changes.
+4. Test results.
+5. Windows verification commands.
+6. Docker verification commands.
+

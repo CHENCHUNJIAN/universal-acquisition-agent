@@ -23,21 +23,21 @@ DEFAULT_ROUTING: dict[str, RoutingRule] = {
 
 
 DEFAULT_PROVIDERS = [
-    ProviderConfig(provider_id="tavily", name="Tavily", provider_type="search_api", priority=10, supported_task_types=["web_search", "news_search"], required_env_vars=["TAVILY_API_KEY"]),
-    ProviderConfig(provider_id="serpapi", name="SerpAPI", provider_type="search_api", priority=20, supported_task_types=["web_search"], required_env_vars=["SERPAPI_API_KEY"]),
-    ProviderConfig(provider_id="newsapi", name="NewsAPI", provider_type="data_api", priority=10, supported_task_types=["news_search"], required_env_vars=["NEWSAPI_API_KEY"]),
-    ProviderConfig(provider_id="alpha_vantage", name="Alpha Vantage", provider_type="data_api", priority=10, supported_task_types=["financial_data"], required_env_vars=["ALPHA_VANTAGE_API_KEY"]),
-    ProviderConfig(provider_id="sec_edgar", name="SEC EDGAR", provider_type="data_api", priority=10, supported_task_types=["company_filings"]),
-    ProviderConfig(provider_id="scrapy", name="Scrapy", provider_type="open_source_tool", priority=10, supported_task_types=["structured_large_crawl", "web_crawl"], execution_type="python_module", install_command="pip install scrapy", run_command="python -m app.acquisition.providers.crawl.scrapy_runner"),
-    ProviderConfig(provider_id="scrapling", name="Scrapling", provider_type="open_source_tool", priority=10, supported_task_types=["adaptive_crawl", "web_crawl"], execution_type="python_module", install_command="pip install scrapling", run_command="python -m app.acquisition.providers.crawl.scrapling_runner"),
-    ProviderConfig(provider_id="crawl4ai", name="Crawl4AI", provider_type="open_source_tool", priority=10, supported_task_types=["web_crawl", "structured_large_crawl", "document_fetch"]),
-    ProviderConfig(provider_id="firecrawl", name="Firecrawl", provider_type="crawl_api", priority=20, supported_task_types=["web_crawl", "adaptive_crawl"], required_env_vars=["FIRECRAWL_API_KEY"]),
-    ProviderConfig(provider_id="browser_use", name="Browser Use", provider_type="browser", priority=10, supported_task_types=["browser_task"]),
-    ProviderConfig(provider_id="playwright", name="Playwright", provider_type="browser", priority=20, supported_task_types=["browser_task"]),
-    ProviderConfig(provider_id="custom_api", name="Custom API Provider", provider_type="custom_api", priority=50, supported_task_types=["custom_api_fetch"]),
-    ProviderConfig(provider_id="custom_search", name="Custom Search Provider", provider_type="custom_search", priority=50, supported_task_types=["web_search"]),
-    ProviderConfig(provider_id="youtube", name="YouTube Provider", provider_type="media", priority=20, supported_task_types=["media_fetch"]),
-    ProviderConfig(provider_id="podcast", name="Podcast Provider", provider_type="media", priority=30, supported_task_types=["media_fetch"]),
+    ProviderConfig(provider_id="tavily", name="Tavily", provider_type="search_api", priority=10, supported_task_types=["web_search", "news_search"], supported_intents=["collect_ai_news", "research_ai_company", "research_topic"], supported_capabilities=["acquire_news", "acquire_company", "research_topic"], reliability_level="B", cost_profile={"cost_per_request": 0.01, "currency": "USD"}, latency_profile={"avg_ms": 1200}, auth_required=True, required_env_vars=["TAVILY_API_KEY"]),
+    ProviderConfig(provider_id="serpapi", name="SerpAPI", provider_type="search_api", priority=20, supported_task_types=["web_search"], supported_intents=["research_topic", "research_ai_company"], supported_capabilities=["web_search"], reliability_level="B", cost_profile={"cost_per_request": 0.02, "currency": "USD"}, latency_profile={"avg_ms": 1500}, auth_required=True, required_env_vars=["SERPAPI_API_KEY"]),
+    ProviderConfig(provider_id="newsapi", name="NewsAPI", provider_type="data_api", priority=10, supported_task_types=["news_search"], supported_intents=["collect_ai_news", "monitor_ai_sources"], supported_capabilities=["acquire_news"], reliability_level="B", cost_profile={"cost_per_request": 0.005, "currency": "USD"}, latency_profile={"avg_ms": 900}, auth_required=True, required_env_vars=["NEWSAPI_API_KEY"]),
+    ProviderConfig(provider_id="alpha_vantage", name="Alpha Vantage", provider_type="data_api", priority=10, supported_task_types=["financial_data"], supported_intents=["fetch_financial_data", "research_ai_investment", "research_ai_company"], supported_capabilities=["acquire_financial_data"], reliability_level="B", cost_profile={"cost_per_request": 0.01, "currency": "USD"}, latency_profile={"avg_ms": 1000}, auth_required=True, required_env_vars=["ALPHA_VANTAGE_API_KEY"]),
+    ProviderConfig(provider_id="sec_edgar", name="SEC EDGAR", provider_type="data_api", priority=10, supported_task_types=["company_filings"], supported_intents=["research_ai_company", "research_ai_investment"], supported_capabilities=["company_filings"], reliability_level="A", cost_profile={"cost_per_request": 0, "currency": "USD"}, latency_profile={"avg_ms": 1300}),
+    ProviderConfig(provider_id="scrapy", name="Scrapy", provider_type="open_source_tool", priority=10, supported_task_types=["structured_large_crawl", "web_crawl"], supported_intents=["crawl_url", "research_topic"], supported_capabilities=["web_crawl", "structured_large_crawl"], reliability_level="C", cost_profile={"cost_per_request": 0, "currency": "USD"}, latency_profile={"avg_ms": 3500}, execution_type="python_module", install_command="pip install scrapy", run_command="python -m app.acquisition.providers.crawl.scrapy_runner"),
+    ProviderConfig(provider_id="scrapling", name="Scrapling", provider_type="open_source_tool", priority=10, supported_task_types=["adaptive_crawl", "web_crawl"], supported_intents=["crawl_url", "research_topic"], supported_capabilities=["adaptive_crawl", "web_crawl"], reliability_level="C", cost_profile={"cost_per_request": 0, "currency": "USD"}, latency_profile={"avg_ms": 2500}, execution_type="python_module", install_command="pip install scrapling curl_cffi", run_command="python -m app.acquisition.providers.crawl.scrapling_runner"),
+    ProviderConfig(provider_id="crawl4ai", name="Crawl4AI", provider_type="open_source_tool", priority=10, supported_task_types=["web_crawl", "structured_large_crawl", "document_fetch"], supported_intents=["crawl_url", "research_topic", "research_ai_company"], supported_capabilities=["web_crawl", "document_fetch"], reliability_level="C", cost_profile={"cost_per_request": 0, "currency": "USD"}, latency_profile={"avg_ms": 3000}, execution_type="python_module", install_command="pip install crawl4ai", run_command="python -m app.acquisition.providers.crawl.crawl4ai_runner"),
+    ProviderConfig(provider_id="firecrawl", name="Firecrawl", provider_type="crawl_api", priority=20, supported_task_types=["web_crawl", "adaptive_crawl"], supported_intents=["crawl_url", "research_topic"], supported_capabilities=["web_crawl", "adaptive_crawl"], reliability_level="B", cost_profile={"cost_per_request": 0.02, "currency": "USD"}, latency_profile={"avg_ms": 2200}, auth_required=True, required_env_vars=["FIRECRAWL_API_KEY"]),
+    ProviderConfig(provider_id="browser_use", name="Browser Use", provider_type="browser", priority=10, supported_task_types=["browser_task"], supported_intents=["custom"], supported_capabilities=["browser_task"], reliability_level="C", latency_profile={"avg_ms": 5000}, execution_type="python_module", install_command="pip install browser-use", run_command="python -m app.acquisition.providers.browser.browser_use_runner"),
+    ProviderConfig(provider_id="playwright", name="Playwright", provider_type="browser", priority=20, supported_task_types=["browser_task"], supported_intents=["custom"], supported_capabilities=["browser_task"], reliability_level="C", latency_profile={"avg_ms": 4000}, execution_type="python_module", install_command="pip install playwright", run_command="python -m app.acquisition.providers.browser.playwright_runner"),
+    ProviderConfig(provider_id="custom_api", name="Custom API Provider", provider_type="custom_api", priority=50, supported_task_types=["custom_api_fetch"], supported_intents=["custom"], supported_capabilities=["custom_api_fetch"], reliability_level="C"),
+    ProviderConfig(provider_id="custom_search", name="Custom Search Provider", provider_type="custom_search", priority=50, supported_task_types=["web_search"], supported_intents=["research_topic"], supported_capabilities=["web_search"], reliability_level="C"),
+    ProviderConfig(provider_id="youtube", name="YouTube Provider", provider_type="media", priority=20, supported_task_types=["media_fetch"], supported_intents=["collect_media"], supported_capabilities=["media_fetch"], reliability_level="C"),
+    ProviderConfig(provider_id="podcast", name="Podcast Provider", provider_type="media", priority=30, supported_task_types=["media_fetch"], supported_intents=["collect_media"], supported_capabilities=["media_fetch"], reliability_level="C"),
 ]
 
 
@@ -124,7 +124,18 @@ class ProviderRegistry:
         if default:
             provider.required_env_vars = provider.required_env_vars or default.required_env_vars
             provider.supported_task_types = provider.supported_task_types or default.supported_task_types
+            provider.supported_intents = provider.supported_intents or default.supported_intents
+            provider.supported_capabilities = provider.supported_capabilities or default.supported_capabilities
             provider.provider_type = provider.provider_type or default.provider_type
+            provider.reliability_level = default.reliability_level
+            provider.cost_profile = provider.cost_profile or default.cost_profile
+            provider.latency_profile = provider.latency_profile or default.latency_profile
+            provider.auth_required = default.auth_required
+            provider.quota_config = provider.quota_config or default.quota_config
+            provider.health_check_config = provider.health_check_config or default.health_check_config
+            provider.install_command = provider.install_command or default.install_command
+            provider.run_command = provider.run_command or default.run_command
+            provider.execution_type = provider.execution_type or default.execution_type
         provider.fake_mode = False
         return provider
 

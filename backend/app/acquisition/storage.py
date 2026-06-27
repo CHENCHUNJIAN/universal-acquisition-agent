@@ -1,8 +1,9 @@
 import json
 import re
+import time
 from pathlib import Path
 
-from app.acquisition.schemas import AcquisitionItem, RunRecord
+from app.acquisition.schemas import AcquisitionItem, RunRecord, StoragePolicy
 from app.core.config import settings
 
 
@@ -18,6 +19,7 @@ class StorageService:
         self.root = settings.storage_root
         for folder in ("raw", "normalized", "outputs", "screenshots", "logs", "runs", "config"):
             (self.root / folder).mkdir(parents=True, exist_ok=True)
+        self.policy_path = self.root / "config" / "storage_policy.json"
 
     def store_item(self, item: AcquisitionItem, save_raw: bool, save_html: bool, save_markdown: bool) -> AcquisitionItem:
         item_id = safe_name(item.item_id)
@@ -62,6 +64,30 @@ class StorageService:
         if not path.exists():
             raise KeyError(item_id)
         return path
+
+    def get_policy(self) -> StoragePolicy:
+        if not self.policy_path.exists():
+            return self.save_policy(StoragePolicy())
+        return StoragePolicy(**json.loads(self.policy_path.read_text(encoding="utf-8")))
+
+    def save_policy(self, policy: StoragePolicy) -> StoragePolicy:
+        self.policy_path.parent.mkdir(parents=True, exist_ok=True)
+        self.policy_path.write_text(json.dumps(policy.model_dump(), ensure_ascii=False, indent=2), encoding="utf-8")
+        return policy
+
+    def cleanup(self) -> dict:
+        policy = self.get_policy()
+        if policy.keep_forever_manual or policy.retention == "keep_forever_manual":
+            return {"deleted": 0, "policy": policy.model_dump(), "message": "Retention policy keeps artifacts forever."}
+        retention_days = {"keep_1_day": 1, "keep_7_days": 7, "keep_30_days": 30, "delete_after_download": 0}.get(policy.retention, 7)
+        cutoff = time.time() - retention_days * 24 * 60 * 60
+        deleted = 0
+        for folder in ("raw", "normalized", "outputs", "screenshots", "runs"):
+            for path in (self.root / folder).glob("*"):
+                if path.is_file() and path.stat().st_mtime < cutoff:
+                    path.unlink()
+                    deleted += 1
+        return {"deleted": deleted, "policy": policy.model_dump(), "message": "Cleanup completed."}
 
 
 storage_service = StorageService()

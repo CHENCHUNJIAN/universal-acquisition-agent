@@ -2,12 +2,13 @@
 
 import { useEffect, useState } from "react";
 import { CheckCircle2, Download, KeyRound, Power, RefreshCw, ShieldAlert, TestTube2, Trash2 } from "lucide-react";
-import { ProviderConfig, ProviderHealthRecord, ProviderInstallJob, apiGet, apiSend } from "../lib/api";
+import { ProviderConfig, ProviderHealthRecord, ProviderInstallJob, ProviderTestResult, apiGet, apiSend } from "../lib/api";
 
 export default function ProvidersPage() {
   const [providers, setProviders] = useState<ProviderConfig[]>([]);
   const [health, setHealth] = useState<ProviderHealthRecord[]>([]);
   const [message, setMessage] = useState("");
+  const [testResult, setTestResult] = useState<ProviderTestResult | null>(null);
   const [apiKeyProvider, setApiKeyProvider] = useState<ProviderConfig | null>(null);
   const [apiKey, setApiKey] = useState("");
   const [installJobs, setInstallJobs] = useState<Record<string, ProviderInstallJob>>({});
@@ -29,23 +30,26 @@ export default function ProvidersPage() {
   }
 
   async function remove(provider: ProviderConfig) {
+    if (!window.confirm(`确认删除 ${provider.name} 吗？`)) return;
     await apiSend(`/api/providers/${provider.provider_id}`, "DELETE");
     await load();
   }
 
   async function validate(provider: ProviderConfig) {
-    const result = await apiSend<Record<string, unknown>>(`/api/providers/${provider.provider_id}/validate`, "POST", {});
+    const result = await apiSend<ProviderTestResult>(`/api/providers/${provider.provider_id}/validate`, "POST", {});
+    setTestResult(result);
     setMessage(JSON.stringify(result, null, 2));
     await load();
   }
 
   async function test(provider: ProviderConfig) {
-    const result = await apiSend<Record<string, unknown>>(`/api/providers/${provider.provider_id}/test`, "POST", {});
+    const result = await apiSend<ProviderTestResult>(`/api/providers/${provider.provider_id}/test`, "POST", {});
+    setTestResult(result);
     setMessage(JSON.stringify(result, null, 2));
   }
 
   async function install(provider: ProviderConfig) {
-    const ok = window.confirm(`确认安装 ${provider.name} 的本地依赖吗？安装过程会调用项目 Python 环境的 pip。`);
+    const ok = window.confirm(`确认安装 ${provider.name} 的本地依赖吗？安装过程会调用当前 Python 环境的 pip。`);
     if (!ok) return;
     const job = await apiSend<ProviderInstallJob | Record<string, unknown>>(`/api/providers/${provider.provider_id}/install`, "POST", { confirm: true });
     if (isInstallJob(job)) {
@@ -82,7 +86,7 @@ export default function ProvidersPage() {
       <div className="topbar">
         <div>
           <h1>Provider 健康仪表盘</h1>
-          <div className="muted">公共接口只使用真实 Provider。缺依赖可以安装，缺 API Key 可以在这里配置保存。</div>
+          <div className="muted">公共采集只使用真实 Provider。缺依赖可安装，缺 API Key 可在这里安全保存。</div>
         </div>
         <button className="button secondary" onClick={load}><RefreshCw size={16} />刷新</button>
       </div>
@@ -133,9 +137,9 @@ export default function ProvidersPage() {
                     <button className="button secondary" onClick={() => toggle(provider)}><Power size={15} />{provider.enabled ? "停用" : "启用"}</button>
                     <button className="button danger" onClick={() => remove(provider)}><Trash2 size={15} />删除</button>
                     {installJob && (
-                      <span>
+                      <span className="progress-cell">
                         <span className="muted">{installJob.status}: {installJob.message}</span>
-                        <progress value={installJob.progress} max={100} style={{ width: 160 }} />
+                        <progress value={installJob.progress} max={100} />
                       </span>
                     )}
                   </td>
@@ -150,7 +154,7 @@ export default function ProvidersPage() {
         <div className="modal-backdrop">
           <section className="panel modal">
             <h2>配置 API Key：{apiKeyProvider.name}</h2>
-            <div className="muted">API Key 会保存到项目根目录 .env，并在当前后端进程中立即生效。页面不会展示完整 Key。</div>
+            <div className="muted">API Key 会保存到项目根目录 .env，并在当前后端进程中立即生效。页面不会显示完整 Key。</div>
             <label style={{ marginTop: 14 }}>API Key
               <input type="password" value={apiKey} onChange={(event) => setApiKey(event.target.value)} placeholder="请输入 API Key" autoFocus />
             </label>
@@ -170,14 +174,47 @@ export default function ProvidersPage() {
           ))}
         </section>
       )}
+      {testResult && (
+        <section className="panel" style={{ marginTop: 16 }}>
+          <h2>测试诊断：{testResult.provider_id}</h2>
+          <div className="diagnostic-grid">
+            <Diagnostic label="Status" value={testResult.status} />
+            <Diagnostic label="Package installed" value={formatBool(testResult.package_installed)} />
+            <Diagnostic label="Version" value={testResult.package_version || "-"} />
+            <Diagnostic label="Install command" value={testResult.install_command || "-"} />
+            <Diagnostic label="Suggested fix" value={testResult.suggested_fix || testResult.message} />
+            <Diagnostic label="Runner" value={testResult.runner_exists == null ? "-" : `${formatBool(testResult.runner_exists)} ${testResult.runner_path || ""}`} />
+          </div>
+          {testResult.stderr && (
+            <>
+              <h2 style={{ marginTop: 16 }}>stderr</h2>
+              <pre className="pre">{testResult.stderr}</pre>
+            </>
+          )}
+        </section>
+      )}
       {message && <pre className="pre" style={{ marginTop: 16 }}>{message}</pre>}
     </>
+  );
+}
+
+function Diagnostic({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="diagnostic-item">
+      <span className="muted">{label}</span>
+      <strong>{value}</strong>
+    </div>
   );
 }
 
 function formatJson(value: Record<string, unknown> | undefined): string {
   if (!value || Object.keys(value).length === 0) return "-";
   return JSON.stringify(value);
+}
+
+function formatBool(value: boolean | null | undefined): string {
+  if (value == null) return "-";
+  return value ? "true" : "false";
 }
 
 function isInstallJob(value: ProviderInstallJob | Record<string, unknown>): value is ProviderInstallJob {

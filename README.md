@@ -1,41 +1,41 @@
-# Universal Acquisition Agent
+# Universal Information Acquisition Platform
 
-Reusable acquisition agent and provider orchestration platform for search, crawling, API fetches, browser tasks, normalization, storage, citation, and export.
+Universal Information Acquisition Platform (UIAP) is a reusable, capability-oriented information acquisition platform for search, crawling, API fetches, browser tasks, normalization, temporary storage, citation, and export.
+
+UIAP is capability-oriented, not provider-oriented.
+
+External systems request business capabilities, such as collect AI news or research a company. UIAP is responsible for selecting, orchestrating, and managing the underlying providers, connectors, workflows, outputs, source reliability, and cost control.
 
 ## What Is Included
 
 - FastAPI backend on port `8100`
 - Next.js control console on port `3100`
-- Provider registry with built-in fake-mode providers
-- Custom API and open-source tool provider registration
-- Routing defaults and fallback priority
-- Normalized acquisition items with source links, file paths, citations, and `retrieved_at`
+- Product API with intent-based task submission
+- Existing `/api/acquire` preserved as Developer Advanced API
+- Provider registry with real-first lifecycle states
+- Provider Health Dashboard with install, API key, test, and validation actions
+- Workflow templates and AI Industry Pack
+- Source Catalog, Browser Authorization, Cost & Quota, and Storage Retention APIs
+- Normalized acquisition items with source links, file paths, citations, `retrieved_at`, and source reliability
 - JSON, Markdown, and HTML exporters
-- Prepared exporter interfaces for DOCX, PPTX, PDF, CSV, and XLSX
 - Windows PowerShell scripts with UTF-8 output
 - Docker Compose runtime
 
-## Provider List
+## Real-First Provider Policy
 
-Built-in providers:
+Built-in providers do not silently fall back to fake data. If a provider is missing dependencies, an API key, or a passing health check, public APIs return setup guidance. Fake providers are available only under Developer Testing.
 
-- Tavily
-- SerpAPI
-- NewsAPI
-- Alpha Vantage
-- SEC EDGAR
-- Scrapy
-- Scrapling
-- Crawl4AI
-- Firecrawl
-- Browser Use
-- Playwright
-- Custom API Provider
-- Custom Search Provider
-- YouTube Provider
-- Podcast Provider
+Lifecycle states:
 
-All built-ins default to `fake_mode=true` so the platform runs without paid keys or heavy crawler dependencies.
+```text
+NOT_INSTALLED
+INSTALLED
+CONFIGURATION_REQUIRED
+API_KEY_REQUIRED
+AUTHENTICATION_FAILED
+HEALTH_CHECK_FAILED
+READY
+```
 
 ## Windows Local Mode
 
@@ -61,6 +61,18 @@ Stop services:
 .\scripts\windows\stop.ps1
 ```
 
+Repair frontend cache:
+
+```powershell
+.\scripts\windows\repair-frontend.ps1
+```
+
+Cleanup temporary storage:
+
+```powershell
+.\scripts\windows\cleanup-storage.ps1
+```
+
 ## Docker Mode
 
 ```powershell
@@ -72,11 +84,26 @@ Verify:
 ```powershell
 Invoke-RestMethod http://localhost:8100/health
 Invoke-RestMethod http://localhost:8100/api/providers
+Invoke-RestMethod http://localhost:8100/api/sources
 ```
 
-## Example API Requests
+## Product API Example
 
-Keyword search:
+```powershell
+Invoke-RestMethod http://localhost:8100/api/tasks/submit -Method Post -ContentType 'application/json' -Body '{
+  "intent": "collect_ai_news",
+  "target": "AI agent infrastructure",
+  "keywords": [],
+  "scope": {
+    "language": "zh",
+    "limit": 10
+  },
+  "urls": [],
+  "output_formats": ["json", "markdown", "html"]
+}'
+```
+
+## Developer Advanced API Example
 
 ```powershell
 Invoke-RestMethod http://localhost:8100/api/acquire -Method Post -ContentType 'application/json' -Body '{
@@ -89,26 +116,10 @@ Invoke-RestMethod http://localhost:8100/api/acquire -Method Post -ContentType 'a
 }'
 ```
 
-URL crawl:
+## Custom Provider Example
 
-```powershell
-Invoke-RestMethod http://localhost:8100/api/acquire -Method Post -ContentType 'application/json' -Body '{
-  "task_type": "adaptive_crawl",
-  "urls": ["https://example.com/report"],
-  "max_depth": 2,
-  "render_javascript": true,
-  "save_raw": true,
-  "save_html": true,
-  "save_markdown": true,
-  "preferred_providers": ["scrapling", "firecrawl"],
-  "output_formats": ["json", "html"]
-}'
-```
-
-Add a custom API provider:
-
-```powershell
-Invoke-RestMethod http://localhost:8100/api/providers -Method Post -ContentType 'application/json' -Body '{
+```json
+{
   "provider_id": "custom_news_api",
   "name": "Custom News API",
   "provider_type": "custom_api",
@@ -126,27 +137,11 @@ Invoke-RestMethod http://localhost:8100/api/providers -Method Post -ContentType 
     "published_at": "$.publishedAt",
     "source_name": "$.source.name"
   },
-  "fake_mode": true
-}'
-```
-
-Add an open-source tool provider:
-
-```json
-{
-  "provider_id": "scrapy_custom",
-  "name": "Scrapy Custom",
-  "provider_type": "open_source_tool",
-  "execution_type": "python_module",
-  "install_command": "pip install scrapy",
-  "run_command": "python -m app.acquisition.providers.crawl.scrapy_runner",
-  "supported_task_types": ["structured_large_crawl", "web_crawl"],
-  "enabled": true,
-  "fake_mode": true
+  "fake_mode": false
 }
 ```
 
-## Export Output Examples
+## Export Outputs
 
 Generated files are written under `storage/outputs`:
 
@@ -156,4 +151,4 @@ Generated files are written under `storage/outputs`:
 
 ## 中文说明
 
-本项目是一个独立的采集编排层，不直接把业务系统绑定到 Scrapy、Tavily、NewsAPI、Firecrawl 等具体工具。外部系统应该通过 HTTP API 或未来 SDK 调用本项目，由本项目负责 provider 选择、回退、归一化、存储、引用和导出。
+UIAP 是一个独立的信息采集平台。外部系统通过 Product API 请求业务能力，例如采集 AI 新闻、研究公司、抓取 URL 或获取金融数据。UIAP 负责选择真实 Provider、执行工作流、标准化结果、保留引用、临时存储并导出文件。

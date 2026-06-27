@@ -56,6 +56,15 @@ textarea {
   margin-bottom: 24px;
 }
 
+.nav-section {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: uppercase;
+  margin: 18px 10px 6px;
+}
+
 .nav a {
   display: flex;
   align-items: center;
@@ -274,6 +283,109 @@ th {
   box-shadow: 0 24px 80px rgba(15, 23, 42, 0.22);
 }
 
+.progress-cell {
+  display: grid;
+  gap: 6px;
+  min-width: 180px;
+}
+
+.progress-cell progress {
+  width: 180px;
+}
+
+.diagnostic-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.diagnostic-item {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 10px;
+  display: grid;
+  gap: 4px;
+  overflow-wrap: anywhere;
+}
+
+.help-panel {
+  display: grid;
+  gap: 14px;
+}
+
+.help-rules {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.help-rules div,
+.workflow-item {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 10px;
+}
+
+.workflow-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.workflow-item {
+  display: grid;
+  gap: 8px;
+}
+
+.workflow-chain {
+  margin-top: 4px;
+  color: var(--accent-strong);
+  font-weight: 700;
+}
+
+.policy-list {
+  display: grid;
+  gap: 8px;
+}
+
+.policy-row {
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--ink);
+  border-radius: 8px;
+  padding: 10px;
+  display: grid;
+  gap: 4px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.policy-row.active {
+  border-color: var(--accent);
+  background: #edf5f4;
+}
+
+.weights-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.decision-trace,
+.why-selected {
+  display: grid;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.decision-candidate {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 10px;
+  display: grid;
+  gap: 6px;
+}
+
 @media (max-width: 900px) {
   .shell {
     grid-template-columns: 1fr;
@@ -303,7 +415,10 @@ th {
   }
 
   .form-grid,
-  .checks {
+  .checks,
+  .help-rules,
+  .workflow-list,
+  .weights-grid {
     grid-template-columns: 1fr;
   }
 }

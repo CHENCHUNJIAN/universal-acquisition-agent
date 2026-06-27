@@ -6,6 +6,7 @@ from time import perf_counter
 from pathlib import Path
 
 from app.acquisition.schemas import ProviderActionResult, ProviderConfig, ProviderHealthRecord, ProviderTestResult, utc_now
+from app.acquisition.tool_diagnostics import TOOL_DEFINITIONS, diagnose_tool_provider, is_tool_provider
 
 
 API_PROVIDER_ENV = {
@@ -16,17 +17,11 @@ API_PROVIDER_ENV = {
     "firecrawl": ["FIRECRAWL_API_KEY"],
 }
 
-TOOL_MODULES = {
-    "scrapy": "scrapy",
-    "scrapling": "scrapling",
-    "crawl4ai": "crawl4ai",
-    "playwright": "playwright",
-}
-
 INSTALL_PACKAGES = {
     "scrapy": ["scrapy"],
     "scrapling": ["scrapling", "curl_cffi"],
     "crawl4ai": ["crawl4ai"],
+    "browser_use": ["browser-use"],
     "playwright": ["playwright"],
 }
 
@@ -49,7 +44,7 @@ def _next_action(provider: ProviderConfig) -> str:
     if provider.lifecycle_state == "AUTHENTICATION_FAILED":
         return "Please verify credentials and provider permissions."
     if provider.lifecycle_state == "HEALTH_CHECK_FAILED":
-        return "Please run validation and inspect the provider health check error."
+        return provider.validation_message or provider.last_error or "Provider health check failed. Review diagnostics and provider configuration."
     if provider.lifecycle_state == "INSTALLED":
         return "Please run one-click validation to move this provider to READY."
     return "Provider is ready."
@@ -68,8 +63,8 @@ def refresh_lifecycle(provider: ProviderConfig) -> ProviderConfig:
         provider.validation_message = "Developer testing fake provider is ready."
         return provider
 
-    if provider.provider_id in TOOL_MODULES:
-        module_name = TOOL_MODULES[provider.provider_id]
+    if is_tool_provider(provider.provider_id):
+        module_name = TOOL_DEFINITIONS[provider.provider_id]["module"]
         provider.installed = importlib.util.find_spec(module_name) is not None
         provider.api_key_configured = True
         if provider.installed and provider.provider_id == "scrapling":
@@ -132,6 +127,23 @@ def refresh_lifecycle(provider: ProviderConfig) -> ProviderConfig:
 async def validate_provider(provider, config: ProviderConfig) -> ProviderTestResult:
     start = perf_counter()
     config = refresh_lifecycle(config)
+    if is_tool_provider(config.provider_id):
+        result = diagnose_tool_provider(config)
+        latency = int((perf_counter() - start) * 1000)
+        config.latency_ms = latency
+        config.installed = bool(result.package_installed)
+        config.version = result.package_version
+        config.lifecycle_state = result.status
+        config.health_status = "ready" if result.ok else result.status.lower()
+        config.last_error = result.stderr or result.import_error
+        config.validation_message = result.message
+        if result.ok:
+            config.last_success = utc_now()
+        else:
+            config.last_failure = utc_now()
+        result.latency_ms = latency
+        return result
+
     if config.lifecycle_state in {"API_KEY_REQUIRED", "NOT_INSTALLED", "CONFIGURATION_REQUIRED"}:
         latency = int((perf_counter() - start) * 1000)
         config.latency_ms = latency
@@ -184,7 +196,7 @@ def health_record(provider: ProviderConfig) -> ProviderHealthRecord:
         api_key="configured" if provider.api_key_configured else "missing",
         health=provider.health_status,
         lifecycle_state=provider.lifecycle_state,
-        quota=provider.quota_info or provider.rate_limit_info,
+        quota=provider.quota or provider.quota_info or provider.rate_limit_info,
         last_success=provider.last_success,
         last_failure=provider.last_failure,
         latency_ms=provider.latency_ms,

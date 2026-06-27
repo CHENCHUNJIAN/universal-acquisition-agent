@@ -2,29 +2,37 @@
 
 import { FormEvent, useState } from "react";
 import { Play, RefreshCw } from "lucide-react";
-import { apiSend } from "./lib/api";
+import { ProviderSelectionHelp } from "./components/ProviderSelectionHelp";
+import { DecisionTrace, TaskRecord, apiSend } from "./lib/api";
 
 const intents = [
-  { label: "新闻采集", taskType: "news_search", placeholder: "例如：AI agent infrastructure" },
-  { label: "主题研究", taskType: "web_search", placeholder: "例如：OpenAI enterprise strategy 2026" },
-  { label: "URL 抓取", taskType: "web_crawl", placeholder: "请输入下方 URLs" },
-  { label: "金融数据", taskType: "financial_data", placeholder: "例如：MSFT 或 Microsoft" },
-  { label: "公司公告", taskType: "company_filings", placeholder: "例如：Apple Inc" },
-  { label: "媒体采集", taskType: "media_fetch", placeholder: "例如：AI podcast" }
+  { label: "AI 新闻", value: "collect_ai_news", placeholder: "例如：AI agent infrastructure" },
+  { label: "AI 公司", value: "research_ai_company", placeholder: "例如：OpenAI" },
+  { label: "AI 模型", value: "research_ai_model", placeholder: "例如：GPT-5" },
+  { label: "AI 产品", value: "research_ai_product", placeholder: "例如：Cursor coding agent" },
+  { label: "AI 论文", value: "research_ai_paper", placeholder: "例如：agentic retrieval" },
+  { label: "AI 政策", value: "research_ai_policy", placeholder: "例如：AI regulation China US EU" },
+  { label: "AI 投资", value: "research_ai_investment", placeholder: "例如：AI infrastructure funding" },
+  { label: "主题研究", value: "research_topic", placeholder: "例如：enterprise AI adoption" },
+  { label: "URL 抓取", value: "crawl_url", placeholder: "目标可留空，在 URL 中填写" },
+  { label: "金融数据", value: "fetch_financial_data", placeholder: "例如：MSFT" }
 ];
 
 export default function HomePage() {
-  const [result, setResult] = useState<Record<string, unknown> | null>(null);
+  const [result, setResult] = useState<TaskRecord | null>(null);
   const [loading, setLoading] = useState(false);
   const [form, setForm] = useState({
-    intent: intents[0].label,
-    task_type: intents[0].taskType,
-    query: "AI agent infrastructure",
+    intent: "collect_ai_news",
+    target: "AI agent infrastructure",
     keywords: "",
     urls: "",
     date_from: "",
     date_to: "",
-    max_results: 5,
+    limit: 5,
+    decision_policy: "balanced",
+    preferred_data_sources: "",
+    excluded_data_sources: "",
+    min_reliability_level: "",
     output_formats: "json,markdown,html"
   });
 
@@ -33,38 +41,42 @@ export default function HomePage() {
     setLoading(true);
     setResult(null);
     const payload = {
-      task_type: form.task_type,
-      query: form.query || null,
+      intent: form.intent,
+      target: form.target,
+      decision_policy: form.decision_policy || undefined,
       keywords: split(form.keywords),
+      scope: {
+        date_from: form.date_from || null,
+        date_to: form.date_to || null,
+        language: "zh",
+        region: null,
+        limit: form.limit
+      },
       urls: split(form.urls),
-      date_from: form.date_from || null,
-      date_to: form.date_to || null,
-      max_results: form.max_results,
-      save_raw: true,
-      save_html: true,
-      save_markdown: true,
+      preferred_data_sources: split(form.preferred_data_sources),
+      excluded_data_sources: split(form.excluded_data_sources),
+      constraints: {
+        min_reliability_level: form.min_reliability_level || null,
+        allow_paid_sources: true,
+        allow_browser_automation: false
+      },
       output_formats: split(form.output_formats)
     };
     try {
-      setResult(await apiSend("/api/acquire", "POST", payload));
+      setResult(await apiSend<TaskRecord>("/api/tasks/submit", "POST", payload));
     } finally {
       setLoading(false);
     }
   }
 
-  function chooseIntent(label: string) {
-    const intent = intents.find((item) => item.label === label) || intents[0];
-    setForm({ ...form, intent: intent.label, task_type: intent.taskType, query: intent.taskType === "web_crawl" ? "" : form.query });
-  }
-
-  const activeIntent = intents.find((item) => item.label === form.intent) || intents[0];
+  const activeIntent = intents.find((item) => item.value === form.intent) || intents[0];
 
   return (
     <>
       <div className="topbar">
         <div>
           <h1>你想采集什么？</h1>
-          <div className="muted">首页只使用真实 Provider。Provider 未 READY 时，会显示需要配置 API Key 或安装依赖的明确提示。</div>
+          <div className="muted">首页使用 UIAP Product API，只选择业务意图和目标；Provider、路由和回退由平台处理。</div>
         </div>
       </div>
       <div className="grid">
@@ -72,17 +84,17 @@ export default function HomePage() {
           <h2>新建采集任务</h2>
           <div className="form-grid">
             <label>采集意图
-              <select value={form.intent} onChange={(event) => chooseIntent(event.target.value)}>
-                {intents.map((intent) => <option key={intent.label}>{intent.label}</option>)}
+              <select value={form.intent} onChange={(event) => setForm({ ...form, intent: event.target.value })}>
+                {intents.map((intent) => <option key={intent.value} value={intent.value}>{intent.label}</option>)}
               </select>
             </label>
-            <label>目标 / 查询词
-              <input placeholder={activeIntent.placeholder} value={form.query} onChange={(event) => setForm({ ...form, query: event.target.value })} />
+            <label>目标
+              <input placeholder={activeIntent.placeholder} value={form.target} onChange={(event) => setForm({ ...form, target: event.target.value })} />
             </label>
             <label>关键词，用英文逗号分隔
               <input placeholder="agent, infrastructure, model" value={form.keywords} onChange={(event) => setForm({ ...form, keywords: event.target.value })} />
             </label>
-            <label>URLs，用英文逗号分隔
+            <label>URL，用英文逗号分隔
               <input placeholder="https://example.com/report" value={form.urls} onChange={(event) => setForm({ ...form, urls: event.target.value })} />
             </label>
             <label>开始日期
@@ -92,9 +104,26 @@ export default function HomePage() {
               <input type="date" value={form.date_to} onChange={(event) => setForm({ ...form, date_to: event.target.value })} />
             </label>
             <label>最多结果数
-              <input type="number" min={1} max={50} value={form.max_results} onChange={(event) => setForm({ ...form, max_results: Number(event.target.value) })} />
+              <input type="number" min={1} max={50} value={form.limit} onChange={(event) => setForm({ ...form, limit: Number(event.target.value) })} />
             </label>
-            <label>导出格式
+            <label>decision_policy
+              <select value={form.decision_policy} onChange={(event) => setForm({ ...form, decision_policy: event.target.value })}>
+                {["balanced", "reliability_first", "cost_first", "speed_first", "deep_research", "official_sources_only"].map((policy) => <option key={policy}>{policy}</option>)}
+              </select>
+            </label>
+            <label>preferred_data_sources
+              <input placeholder="tavily,newsapi" value={form.preferred_data_sources} onChange={(event) => setForm({ ...form, preferred_data_sources: event.target.value })} />
+            </label>
+            <label>excluded_data_sources
+              <input placeholder="serpapi" value={form.excluded_data_sources} onChange={(event) => setForm({ ...form, excluded_data_sources: event.target.value })} />
+            </label>
+            <label>min_reliability_level
+              <select value={form.min_reliability_level} onChange={(event) => setForm({ ...form, min_reliability_level: event.target.value })}>
+                <option value="">policy default</option>
+                {["A", "B", "C", "D"].map((level) => <option key={level}>{level}</option>)}
+              </select>
+            </label>
+            <label>输出格式
               <input value={form.output_formats} onChange={(event) => setForm({ ...form, output_formats: event.target.value })} />
             </label>
           </div>
@@ -105,10 +134,36 @@ export default function HomePage() {
         </form>
         <section className="panel span-4">
           <h2>运行结果</h2>
-          <pre className="pre">{result ? JSON.stringify(result, null, 2) : "还没有运行任务。"}</pre>
+          {result ? (
+            <>
+              <div className={`pill ${result.status === "completed" ? "ok" : "warn"}`}>{result.status}</div>
+              <p>{result.message}</p>
+              {result.decision_trace && <WhySelected trace={result.decision_trace} />}
+              <pre className="pre">{JSON.stringify(result, null, 2)}</pre>
+            </>
+          ) : (
+            <div className="muted">还没有运行任务。</div>
+          )}
         </section>
+        <ProviderSelectionHelp />
       </div>
     </>
+  );
+}
+
+function WhySelected({ trace }: { trace: DecisionTrace }) {
+  const selected = trace.candidate_sources.filter((candidate) => candidate.selected);
+  return (
+    <div className="why-selected">
+      <h2>Why these sources were selected</h2>
+      <div className="muted">Policy: {trace.selected_policy} / Workflow: {trace.selected_workflow}</div>
+      {selected.map((candidate) => (
+        <div className="decision-candidate" key={candidate.provider_id}>
+          <strong>{candidate.provider_id}</strong> <span className="pill">{candidate.score}</span>
+          <div className="muted">{candidate.reasons.join(", ")}</div>
+        </div>
+      ))}
+    </div>
   );
 }
 

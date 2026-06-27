@@ -30,6 +30,7 @@ class HtmlExporter(BaseExporter):
                     <dt>Original URL</dt><dd><a href="{html.escape(source)}">{html.escape(source)}</a></dd>
                     <dt>Retrieved</dt><dd>{html.escape(item.retrieved_at)}</dd>
                     <dt>Provider</dt><dd>{html.escape(str(run.provider_id))}</dd>
+                    <dt>Source reliability</dt><dd>{html.escape(item.source_reliability.level)} - {html.escape(item.source_reliability.reason)}</dd>
                     <dt>Saved raw</dt><dd>{html.escape(item.raw_file_path or "Not saved")}</dd>
                   </dl>
                   <ul>{assets}</ul>

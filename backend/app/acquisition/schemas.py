@@ -18,6 +18,22 @@ TASK_TYPES = [
     "document_fetch",
 ]
 
+SUPPORTED_INTENTS = [
+    "collect_ai_news",
+    "research_ai_company",
+    "research_ai_model",
+    "research_ai_product",
+    "research_ai_paper",
+    "research_ai_policy",
+    "research_ai_investment",
+    "monitor_ai_sources",
+    "research_topic",
+    "crawl_url",
+    "fetch_financial_data",
+    "collect_media",
+    "custom",
+]
+
 
 def utc_now() -> str:
     return datetime.now(timezone.utc).isoformat()
@@ -59,6 +75,12 @@ class AcquisitionRequest(BaseModel):
     metadata: dict[str, Any] = Field(default_factory=dict)
 
 
+class SourceReliability(BaseModel):
+    level: Literal["A", "B", "C", "D"] = "C"
+    reason: str = "Default reliability classification."
+    source_type: str = "unknown"
+
+
 class AcquisitionItem(BaseModel):
     item_id: str
     title: str | None = None
@@ -85,6 +107,7 @@ class AcquisitionItem(BaseModel):
     screenshot_path: str | None = None
     credibility_score: float | None = None
     citation: dict[str, Any] = Field(default_factory=dict)
+    source_reliability: SourceReliability = Field(default_factory=SourceReliability)
     metadata: dict[str, Any] = Field(default_factory=dict)
 
 
@@ -96,6 +119,14 @@ class ProviderConfig(BaseModel):
     priority: int = 100
     fallback_provider_id: str | None = None
     supported_task_types: list[str] = Field(default_factory=list)
+    supported_intents: list[str] = Field(default_factory=list)
+    supported_capabilities: list[str] = Field(default_factory=list)
+    reliability_level: Literal["A", "B", "C", "D"] = "C"
+    cost_profile: dict[str, Any] = Field(default_factory=dict)
+    latency_profile: dict[str, Any] = Field(default_factory=dict)
+    auth_required: bool = False
+    quota_config: dict[str, Any] = Field(default_factory=dict)
+    health_check_config: dict[str, Any] = Field(default_factory=dict)
     auth_type: Literal["none", "api_key", "bearer", "basic"] = "none"
     base_url: str | None = None
     method: Literal["GET", "POST"] = "GET"
@@ -132,6 +163,7 @@ class ProviderConfig(BaseModel):
     api_key_configured: bool = False
     health_status: str = "unknown"
     quota_info: dict[str, Any] = Field(default_factory=dict)
+    quota: dict[str, Any] = Field(default_factory=dict)
     last_success: str | None = None
     last_failure: str | None = None
     latency_ms: int | None = None
@@ -147,6 +179,22 @@ class ProviderTestResult(BaseModel):
     status: str
     message: str
     latency_ms: int = 0
+    package_installed: bool | None = None
+    package_name: str | None = None
+    package_version: str | None = None
+    import_error: str | None = None
+    install_command: str | None = None
+    run_command: str | None = None
+    runner_exists: bool | None = None
+    runner_path: str | None = None
+    python_executable: str | None = None
+    working_directory: str | None = None
+    last_command: str | None = None
+    stdout: str | None = None
+    stderr: str | None = None
+    exit_code: int | None = None
+    suggested_fix: str | None = None
+    diagnostics: dict[str, Any] = Field(default_factory=dict)
 
 
 class ProviderApiKeyRequest(BaseModel):
@@ -222,3 +270,68 @@ class ExportRecord(BaseModel):
     title: str
     file_path: str
     created_at: str = Field(default_factory=utc_now)
+
+
+class TaskScope(BaseModel):
+    date_from: str | None = None
+    date_to: str | None = None
+    language: str | None = "zh"
+    region: str | None = None
+    limit: int = 10
+
+
+class BrowserAuthorization(BaseModel):
+    enabled: bool = False
+    mode: str = "manual_approve"
+    allowed_domains: list[str] = Field(default_factory=list)
+    allow_login: bool = False
+    allow_click: bool = True
+    allow_download: bool = True
+    allow_form_submit: bool = False
+
+
+class DecisionConstraints(BaseModel):
+    min_reliability_level: Literal["A", "B", "C", "D"] | None = None
+    max_cost_per_run: float | None = None
+    max_latency_ms: int | None = None
+    allow_paid_sources: bool | None = None
+    allow_browser_automation: bool | None = None
+
+
+class TaskSubmitRequest(BaseModel):
+    intent: str
+    target: str
+    limit: int | None = None
+    decision_policy: str | None = None
+    keywords: list[str] = Field(default_factory=list)
+    category: str | None = None
+    scope: TaskScope = Field(default_factory=TaskScope)
+    urls: list[str] = Field(default_factory=list)
+    platforms: list[str] = Field(default_factory=list)
+    preferred_data_sources: list[str] = Field(default_factory=list)
+    excluded_data_sources: list[str] = Field(default_factory=list)
+    constraints: DecisionConstraints = Field(default_factory=DecisionConstraints)
+    output_formats: list[str] = Field(default_factory=lambda: ["json", "markdown", "html"])
+    browser_authorization: BrowserAuthorization = Field(default_factory=BrowserAuthorization)
+    advanced_overrides: dict[str, Any] = Field(default_factory=dict)
+
+
+class TaskRecord(BaseModel):
+    task_id: str
+    intent: str
+    target: str
+    status: str
+    message: str
+    request: TaskSubmitRequest
+    run_id: str | None = None
+    result: AcquisitionResponse | None = None
+    decision_trace: dict[str, Any] = Field(default_factory=dict)
+    errors: list[str] = Field(default_factory=list)
+    created_at: str = Field(default_factory=utc_now)
+    updated_at: str = Field(default_factory=utc_now)
+
+
+class StoragePolicy(BaseModel):
+    retention: Literal["keep_1_day", "keep_7_days", "keep_30_days", "keep_forever_manual", "delete_after_download"] = "keep_7_days"
+    delete_after_download: bool = False
+    keep_forever_manual: bool = False

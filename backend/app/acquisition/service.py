@@ -44,6 +44,11 @@ class AcquisitionService:
             return AcquisitionResponse(**run.model_dump(exclude={"request"}))
         for provider_config in providers:
             selected_provider_id = provider_config.provider_id
+            if self._is_over_quota(provider_config.quota or provider_config.quota_info):
+                errors.append(f"Provider: {provider_config.name}\nStatus: OVER_QUOTA\nPlease increase quota or configure a fallback provider.")
+                if not request.fallback_enabled:
+                    break
+                continue
             if provider_config.lifecycle_state != "READY":
                 errors.append(actionable_message(provider_config))
                 if not request.fallback_enabled:
@@ -91,6 +96,16 @@ class AcquisitionService:
         run.outputs = outputs
         storage_service.save_run(run)
         return AcquisitionResponse(**run.model_dump(exclude={"request"}))
+
+    def _is_over_quota(self, quota: dict) -> bool:
+        requests_used = int(quota.get("requests_used", 0) or 0)
+        daily_limit = quota.get("daily_limit")
+        monthly_limit = quota.get("monthly_limit")
+        if daily_limit is not None and requests_used >= int(daily_limit):
+            return True
+        if monthly_limit is not None and requests_used >= int(monthly_limit):
+            return True
+        return False
 
 
 acquisition_service = AcquisitionService()

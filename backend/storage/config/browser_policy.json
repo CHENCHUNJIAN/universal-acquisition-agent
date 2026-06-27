@@ -1,0 +1,9 @@
+{
+  "enabled": false,
+  "mode": "manual_approve",
+  "allowed_domains": [],
+  "allow_login": false,
+  "allow_click": true,
+  "allow_download": true,
+  "allow_form_submit": false
+}

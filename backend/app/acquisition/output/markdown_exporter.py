@@ -24,6 +24,8 @@ class MarkdownExporter(BaseExporter):
                     "",
                     f"[Original source]({source})" if source else "Original source: unavailable",
                     f"Retrieved at: `{item.retrieved_at}`",
+                    f"Provider: `{run.provider_id}`",
+                    f"Source reliability: `{item.source_reliability.level}` - {item.source_reliability.reason}",
                     f"Saved raw: `{item.raw_file_path}`" if item.raw_file_path else "",
                     "",
                 ]

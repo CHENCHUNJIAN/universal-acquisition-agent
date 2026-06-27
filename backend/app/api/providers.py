@@ -9,6 +9,7 @@ from app.acquisition.lifecycle import INSTALL_PACKAGES, health_record, save_prov
 from app.acquisition.provider_factory import create_provider
 from app.acquisition.registry import registry
 from app.acquisition.schemas import ProviderApiKeyRequest, ProviderConfig, ProviderInstallJob, ProviderInstallRequest, RoutingRule
+from app.acquisition.tool_diagnostics import is_tool_provider
 
 router = APIRouter(tags=["providers"])
 
@@ -57,9 +58,14 @@ def delete_provider(provider_id: str) -> dict:
 @router.post("/providers/{provider_id}/test")
 async def test_provider(provider_id: str) -> dict:
     try:
-        provider = create_provider(registry.get_provider(provider_id))
+        config = registry.get_provider(provider_id)
+        provider = create_provider(config)
     except KeyError as exc:
         raise HTTPException(status_code=404, detail="Provider not found") from exc
+    if is_tool_provider(config.provider_id):
+        result = await validate_provider(provider, config)
+        registry.upsert_provider(config)
+        return result.model_dump()
     return (await provider.test()).model_dump()
 
 

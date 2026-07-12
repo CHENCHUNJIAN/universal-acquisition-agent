@@ -1,0 +1,27 @@
+{
+  "newsapi": {
+    "provider_id": "newsapi",
+    "lifecycle_state": "READY",
+    "health_status": "ready",
+    "last_success": "2026-06-30T09:17:45.237470+00:00",
+    "last_failure": "2026-06-30T08:36:49.620118+00:00",
+    "latency_ms": 6,
+    "diagnostics": {
+      "api_key_configured": true,
+      "auth_type": "api_key",
+      "base_url": "https://newsapi.org/v2/everything",
+      "validation_endpoint": "https://newsapi.org/v2/everything",
+      "quota_status": {},
+      "http_status": 200,
+      "response_excerpt": "{\"status\": \"ok\", \"totalResults\": 1, \"articles\": [{\"source\": {\"id\": \"example\", \"name\": \"Example News\"}, \"title\": \"OpenAI headline\", \"url\": \"https://example.com/openai\", \"publishedAt\": \"2026-06-30T00:00:00Z\", \"content\": \"OpenAI content\"}]}",
+      "latency_ms": 1,
+      "result_count": 1,
+      "validation_query": "OpenAI"
+    },
+    "validation_expires_at": "2026-07-01T09:17:45.237470+00:00",
+    "config_hash": "9a8d003c29a9480677f059d8d4a4549768d8dc74258c24c78aa5d50c8f8ffd6a",
+    "last_error": null,
+    "validation_message": "Provider validation completed successfully.",
+    "version": null
+  }
+}

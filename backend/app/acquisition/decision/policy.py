@@ -2,7 +2,7 @@ import json
 from pathlib import Path
 
 from app.acquisition.decision.schemas import DEFAULT_WEIGHTS, DecisionPolicy
-from app.core.config import settings
+from app.core.config import migrate_legacy_config_file, settings
 
 
 BUILT_IN_POLICIES = [
@@ -59,6 +59,8 @@ class DecisionPolicyStore:
         config_dir.mkdir(parents=True, exist_ok=True)
         self.path = config_dir / "decision_policies.json"
         self.default_path = config_dir / "decision_default_policy.json"
+        migrate_legacy_config_file("decision_policies.json")
+        migrate_legacy_config_file("decision_default_policy.json")
         self._policies = self._load()
 
     def list(self) -> list[DecisionPolicy]:

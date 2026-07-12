@@ -8,4 +8,6 @@ UIAP does not own long-term business databases, vector databases, enterprise kno
 
 UIAP is capability-oriented, not provider-oriented.
 
-External systems request business capabilities, such as collect AI news or research a company. UIAP is responsible for selecting, orchestrating, and managing the underlying providers, connectors, workflows, outputs, source reliability, and cost control.
+External systems request business capabilities, such as collect AI news or research a company. UIAP is responsible for selecting and managing the underlying providers, connectors, workflow vocabulary, outputs, source reliability, and cost control.
+
+Current V2 execution is intentionally scoped to simple single acquisition tasks. UIAP does not yet orchestrate multi-step business workflows.

@@ -7,13 +7,13 @@ router = APIRouter(tags=["runs"])
 
 @router.get("/runs")
 def list_runs() -> list[dict]:
-    return [run.model_dump() for run in storage_service.list_runs()]
+    return [storage_service.run_payload(run) for run in storage_service.list_runs()]
 
 
 @router.get("/runs/{run_id}")
 def get_run(run_id: str) -> dict:
     try:
-        return storage_service.get_run(run_id).model_dump()
+        return storage_service.run_payload(storage_service.get_run(run_id))
     except KeyError as exc:
         raise HTTPException(status_code=404, detail="Run not found") from exc
 

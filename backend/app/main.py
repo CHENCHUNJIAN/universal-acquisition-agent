@@ -85,5 +85,6 @@ if is_development_mode():
 
 @app.on_event("startup")
 async def log_registered_routes() -> None:
+    logger.info("UIAP storage root: %s", settings.storage_root)
     if is_development_mode():
         logger.info("Registered routes: %s", ", ".join(registered_route_paths()))

@@ -1,4 +1,6 @@
 from hashlib import sha256
+import os
+from pathlib import Path
 from urllib.parse import urlparse
 
 import httpx
@@ -11,6 +13,35 @@ from app.core.ssrf_guard import validate_url
 def stable_id(provider_id: str, value: str) -> str:
     digest = sha256(f"{provider_id}:{value}".encode("utf-8")).hexdigest()[:16]
     return f"{provider_id}_{digest}"
+
+
+def env_value(name: str) -> str | None:
+    value = os.getenv(name)
+    if value:
+        return value
+    env_path = _default_env_path()
+    if not env_path.exists():
+        return None
+    prefix = f"{name}="
+    try:
+        for line in env_path.read_text(encoding="utf-8").splitlines():
+            stripped = line.strip()
+            if not stripped or stripped.startswith("#") or not stripped.startswith(prefix):
+                continue
+            raw = stripped.split("=", 1)[1].strip()
+            if len(raw) >= 2 and raw[0] == raw[-1] and raw[0] in {"'", '"'}:
+                raw = raw[1:-1]
+            return raw
+    except OSError:
+        return None
+    return None
+
+
+def _default_env_path() -> Path:
+    cwd = Path.cwd()
+    if cwd.name == "backend":
+        return cwd.parent / ".env"
+    return cwd / ".env"
 
 
 class FakeProvider(BaseProvider):
@@ -67,7 +98,16 @@ class FakeMediaProvider(FakeProvider):
 
 
 class ProviderUnavailableError(RuntimeError):
-    pass
+    def __init__(
+        self,
+        message: str = "",
+        *,
+        diagnostics: dict | None = None,
+        status: str = "failed",
+    ) -> None:
+        super().__init__(message)
+        self.diagnostics = diagnostics or {}
+        self.status = status
 
 
 class RealProvider(BaseProvider):
@@ -79,12 +119,32 @@ class RealProvider(BaseProvider):
         )
 
     async def test(self) -> ProviderTestResult:
-        if self.config.lifecycle_state == "READY":
+        if self.config.provider_type in {"search_api", "data_api", "crawl_api"}:
+            suggested_fix = "Implement a provider-specific validation request or configure health_check_config."
+            validation_endpoint = self.config.health_check_config.get("endpoint") or self.config.base_url
+            diagnostics = {
+                "api_key_configured": self.config.api_key_configured,
+                "auth_type": self.config.auth_type,
+                "base_url": self.config.base_url,
+                "validation_endpoint": validation_endpoint,
+                "http_status": None,
+                "response_excerpt": None,
+                "latency_ms": self.config.latency_ms,
+                "quota_status": self.config.quota_config or self.config.quota or self.config.quota_info,
+                "suggested_fix": suggested_fix,
+            }
             return ProviderTestResult(
                 provider_id=self.config.provider_id,
-                ok=True,
-                status="READY",
-                message="Provider is configured as READY.",
+                ok=False,
+                status="CONFIGURATION_REQUIRED",
+                message=f"No provider-specific validation request is implemented for {self.config.name}.",
+                api_key_configured=self.config.api_key_configured,
+                auth_type=self.config.auth_type,
+                base_url=self.config.base_url,
+                validation_endpoint=validation_endpoint,
+                quota_status=self.config.quota_config or self.config.quota or self.config.quota_info,
+                suggested_fix=suggested_fix,
+                diagnostics=diagnostics,
             )
         return ProviderTestResult(
             provider_id=self.config.provider_id,

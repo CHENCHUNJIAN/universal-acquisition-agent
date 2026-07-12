@@ -23,3 +23,4 @@ storage/config/*
 !storage/logs/.gitkeep
 !storage/runs/.gitkeep
 !storage/config/.gitkeep
+backend/storage/*

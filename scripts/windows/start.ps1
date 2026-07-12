@@ -1,4 +1,4 @@
-[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+﻿[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 $OutputEncoding = [System.Text.Encoding]::UTF8
 $ErrorActionPreference = "Stop"
 
@@ -9,11 +9,31 @@ $env:Path = "$PSScriptRoot;$env:Path"
 
 function Stop-PortProcess {
   param([int]$Port)
-  $ProcessIds = netstat -ano | Select-String ":$Port" | ForEach-Object { ($_ -split "\s+")[-1] } | Sort-Object -Unique
+  $ProcessIds = & "$env:SystemRoot\System32\netstat.exe" -ano | Select-String ":$Port" | ForEach-Object { ($_ -split "\s+")[-1] } | Sort-Object -Unique
   foreach ($ProcessId in $ProcessIds) {
     if ($ProcessId -match "^\d+$") {
       Stop-Process -Id ([int]$ProcessId) -Force -ErrorAction SilentlyContinue
     }
+  }
+}
+
+function Import-DotEnv {
+  param([string]$Path)
+  if (-not (Test-Path $Path)) {
+    return
+  }
+  Get-Content -LiteralPath $Path -Encoding UTF8 | ForEach-Object {
+    $Line = $_.Trim()
+    if (-not $Line -or $Line.StartsWith("#") -or -not $Line.Contains("=")) {
+      return
+    }
+    $Parts = $Line.Split("=", 2)
+    $Name = $Parts[0].Trim()
+    $Value = $Parts[1].Trim()
+    if (($Value.StartsWith('"') -and $Value.EndsWith('"')) -or ($Value.StartsWith("'") -and $Value.EndsWith("'"))) {
+      $Value = $Value.Substring(1, $Value.Length - 2)
+    }
+    [Environment]::SetEnvironmentVariable($Name, $Value, "Process")
   }
 }
 
@@ -23,6 +43,7 @@ if (-not (Test-Path ".venv")) {
 }
 
 New-Item -ItemType Directory -Force -Path "storage\logs" | Out-Null
+Import-DotEnv -Path (Join-Path $Root ".env")
 
 Stop-PortProcess -Port 8100
 Stop-PortProcess -Port 3100
@@ -54,3 +75,4 @@ if (Test-Path "frontend\node_modules") {
 
 Write-Host "Backend: http://localhost:8100"
 Write-Host "Frontend: http://localhost:3100"
+

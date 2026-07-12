@@ -10,6 +10,27 @@
       "web_search",
       "news_search"
     ],
+    "supported_intents": [
+      "collect_ai_news",
+      "research_ai_company",
+      "research_topic"
+    ],
+    "supported_capabilities": [
+      "acquire_news",
+      "acquire_company",
+      "research_topic"
+    ],
+    "reliability_level": "B",
+    "cost_profile": {
+      "cost_per_request": 0.01,
+      "currency": "USD"
+    },
+    "latency_profile": {
+      "avg_ms": 1200
+    },
+    "auth_required": true,
+    "quota_config": {},
+    "health_check_config": {},
     "auth_type": "none",
     "base_url": null,
     "method": "GET",
@@ -32,20 +53,20 @@
     "cost_info": {},
     "rate_limit_info": {},
     "last_error": null,
-    "lifecycle_state": "API_KEY_REQUIRED",
+    "lifecycle_state": "READY",
     "installed": true,
     "version": null,
-    "api_key_configured": false,
-    "health_status": "api_key_required",
+    "api_key_configured": true,
+    "health_status": "ready",
     "quota_info": {},
     "quota": {},
-    "last_success": null,
-    "last_failure": null,
-    "latency_ms": null,
+    "last_success": "2026-06-27T07:34:28.954872+00:00",
+    "last_failure": "2026-06-27T07:11:05.291487+00:00",
+    "latency_ms": 3899,
     "required_env_vars": [
       "TAVILY_API_KEY"
     ],
-    "validation_message": "Missing environment variable: TAVILY_API_KEY",
+    "validation_message": "Provider validation completed successfully.",
     "fake_mode": false,
     "metadata": {}
   },
@@ -59,6 +80,24 @@
     "supported_task_types": [
       "web_search"
     ],
+    "supported_intents": [
+      "research_topic",
+      "research_ai_company"
+    ],
+    "supported_capabilities": [
+      "web_search"
+    ],
+    "reliability_level": "B",
+    "cost_profile": {
+      "cost_per_request": 0.02,
+      "currency": "USD"
+    },
+    "latency_profile": {
+      "avg_ms": 1500
+    },
+    "auth_required": true,
+    "quota_config": {},
+    "health_check_config": {},
     "auth_type": "none",
     "base_url": null,
     "method": "GET",
@@ -108,6 +147,24 @@
     "supported_task_types": [
       "news_search"
     ],
+    "supported_intents": [
+      "collect_ai_news",
+      "monitor_ai_sources"
+    ],
+    "supported_capabilities": [
+      "acquire_news"
+    ],
+    "reliability_level": "B",
+    "cost_profile": {
+      "cost_per_request": 0.005,
+      "currency": "USD"
+    },
+    "latency_profile": {
+      "avg_ms": 900
+    },
+    "auth_required": true,
+    "quota_config": {},
+    "health_check_config": {},
     "auth_type": "none",
     "base_url": null,
     "method": "GET",
@@ -157,6 +214,25 @@
     "supported_task_types": [
       "financial_data"
     ],
+    "supported_intents": [
+      "fetch_financial_data",
+      "research_ai_investment",
+      "research_ai_company"
+    ],
+    "supported_capabilities": [
+      "acquire_financial_data"
+    ],
+    "reliability_level": "B",
+    "cost_profile": {
+      "cost_per_request": 0.01,
+      "currency": "USD"
+    },
+    "latency_profile": {
+      "avg_ms": 1000
+    },
+    "auth_required": true,
+    "quota_config": {},
+    "health_check_config": {},
     "auth_type": "none",
     "base_url": null,
     "method": "GET",
@@ -206,6 +282,24 @@
     "supported_task_types": [
       "company_filings"
     ],
+    "supported_intents": [
+      "research_ai_company",
+      "research_ai_investment"
+    ],
+    "supported_capabilities": [
+      "company_filings"
+    ],
+    "reliability_level": "A",
+    "cost_profile": {
+      "cost_per_request": 0,
+      "currency": "USD"
+    },
+    "latency_profile": {
+      "avg_ms": 1300
+    },
+    "auth_required": false,
+    "quota_config": {},
+    "health_check_config": {},
     "auth_type": "none",
     "base_url": null,
     "method": "GET",
@@ -254,6 +348,25 @@
       "structured_large_crawl",
       "web_crawl"
     ],
+    "supported_intents": [
+      "crawl_url",
+      "research_topic"
+    ],
+    "supported_capabilities": [
+      "web_crawl",
+      "structured_large_crawl"
+    ],
+    "reliability_level": "C",
+    "cost_profile": {
+      "cost_per_request": 0,
+      "currency": "USD"
+    },
+    "latency_profile": {
+      "avg_ms": 3500
+    },
+    "auth_required": false,
+    "quota_config": {},
+    "health_check_config": {},
     "auth_type": "none",
     "base_url": null,
     "method": "GET",
@@ -284,8 +397,8 @@
     "quota_info": {},
     "quota": {},
     "last_success": null,
-    "last_failure": "2026-06-27T01:29:36.263734+00:00",
-    "latency_ms": 4740,
+    "last_failure": "2026-06-28T09:22:41.328701+00:00",
+    "latency_ms": 13825,
     "required_env_vars": [],
     "validation_message": "Dependency is installed. Run validation to mark provider READY.",
     "fake_mode": false,
@@ -302,6 +415,25 @@
       "adaptive_crawl",
       "web_crawl"
     ],
+    "supported_intents": [
+      "crawl_url",
+      "research_topic"
+    ],
+    "supported_capabilities": [
+      "adaptive_crawl",
+      "web_crawl"
+    ],
+    "reliability_level": "C",
+    "cost_profile": {
+      "cost_per_request": 0,
+      "currency": "USD"
+    },
+    "latency_profile": {
+      "avg_ms": 2500
+    },
+    "auth_required": false,
+    "quota_config": {},
+    "health_check_config": {},
     "auth_type": "none",
     "base_url": null,
     "method": "GET",
@@ -351,6 +483,26 @@
       "structured_large_crawl",
       "document_fetch"
     ],
+    "supported_intents": [
+      "crawl_url",
+      "research_topic",
+      "research_ai_company"
+    ],
+    "supported_capabilities": [
+      "web_crawl",
+      "document_fetch"
+    ],
+    "reliability_level": "C",
+    "cost_profile": {
+      "cost_per_request": 0,
+      "currency": "USD"
+    },
+    "latency_profile": {
+      "avg_ms": 3000
+    },
+    "auth_required": false,
+    "quota_config": {},
+    "health_check_config": {},
     "auth_type": "none",
     "base_url": null,
     "method": "GET",
@@ -399,6 +551,25 @@
       "web_crawl",
       "adaptive_crawl"
     ],
+    "supported_intents": [
+      "crawl_url",
+      "research_topic"
+    ],
+    "supported_capabilities": [
+      "web_crawl",
+      "adaptive_crawl"
+    ],
+    "reliability_level": "B",
+    "cost_profile": {
+      "cost_per_request": 0.02,
+      "currency": "USD"
+    },
+    "latency_profile": {
+      "avg_ms": 2200
+    },
+    "auth_required": true,
+    "quota_config": {},
+    "health_check_config": {},
     "auth_type": "none",
     "base_url": null,
     "method": "GET",
@@ -448,6 +619,20 @@
     "supported_task_types": [
       "browser_task"
     ],
+    "supported_intents": [
+      "custom"
+    ],
+    "supported_capabilities": [
+      "browser_task"
+    ],
+    "reliability_level": "C",
+    "cost_profile": {},
+    "latency_profile": {
+      "avg_ms": 5000
+    },
+    "auth_required": false,
+    "quota_config": {},
+    "health_check_config": {},
     "auth_type": "none",
     "base_url": null,
     "method": "GET",
@@ -495,6 +680,20 @@
     "supported_task_types": [
       "browser_task"
     ],
+    "supported_intents": [
+      "custom"
+    ],
+    "supported_capabilities": [
+      "browser_task"
+    ],
+    "reliability_level": "C",
+    "cost_profile": {},
+    "latency_profile": {
+      "avg_ms": 4000
+    },
+    "auth_required": false,
+    "quota_config": {},
+    "health_check_config": {},
     "auth_type": "none",
     "base_url": null,
     "method": "GET",
@@ -542,6 +741,18 @@
     "supported_task_types": [
       "custom_api_fetch"
     ],
+    "supported_intents": [
+      "custom"
+    ],
+    "supported_capabilities": [
+      "custom_api_fetch"
+    ],
+    "reliability_level": "C",
+    "cost_profile": {},
+    "latency_profile": {},
+    "auth_required": false,
+    "quota_config": {},
+    "health_check_config": {},
     "auth_type": "none",
     "base_url": null,
     "method": "GET",
@@ -589,6 +800,18 @@
     "supported_task_types": [
       "web_search"
     ],
+    "supported_intents": [
+      "research_topic"
+    ],
+    "supported_capabilities": [
+      "web_search"
+    ],
+    "reliability_level": "C",
+    "cost_profile": {},
+    "latency_profile": {},
+    "auth_required": false,
+    "quota_config": {},
+    "health_check_config": {},
     "auth_type": "none",
     "base_url": null,
     "method": "GET",
@@ -636,6 +859,18 @@
     "supported_task_types": [
       "media_fetch"
     ],
+    "supported_intents": [
+      "collect_media"
+    ],
+    "supported_capabilities": [
+      "media_fetch"
+    ],
+    "reliability_level": "C",
+    "cost_profile": {},
+    "latency_profile": {},
+    "auth_required": false,
+    "quota_config": {},
+    "health_check_config": {},
     "auth_type": "none",
     "base_url": null,
     "method": "GET",
@@ -683,6 +918,18 @@
     "supported_task_types": [
       "media_fetch"
     ],
+    "supported_intents": [
+      "collect_media"
+    ],
+    "supported_capabilities": [
+      "media_fetch"
+    ],
+    "reliability_level": "C",
+    "cost_profile": {},
+    "latency_profile": {},
+    "auth_required": false,
+    "quota_config": {},
+    "health_check_config": {},
     "auth_type": "none",
     "base_url": null,
     "method": "GET",

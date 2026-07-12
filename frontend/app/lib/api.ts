@@ -34,6 +34,15 @@ export type ProviderConfig = {
   auth_type: string;
   base_url?: string | null;
   method: "GET" | "POST";
+  headers?: Record<string, string>;
+  query_params?: Record<string, unknown>;
+  body_template?: Record<string, unknown>;
+  timeout_seconds?: number;
+  retry_count?: number;
+  run_command?: string | null;
+  working_directory?: string | null;
+  environment?: Record<string, string>;
+  metadata?: Record<string, unknown>;
   fake_mode: boolean;
   lifecycle_state: string;
   installed: boolean;
@@ -45,6 +54,9 @@ export type ProviderConfig = {
   last_failure?: string | null;
   latency_ms?: number | null;
   validation_message?: string | null;
+  validation_expires_at?: string | null;
+  config_hash?: string | null;
+  diagnostics?: Record<string, unknown>;
   last_error?: string | null;
   rate_limit_info?: Record<string, unknown>;
 };
@@ -61,6 +73,10 @@ export type ProviderHealthRecord = {
   last_success?: string | null;
   last_failure?: string | null;
   latency_ms?: number | null;
+  validation_expires_at?: string | null;
+  seconds_until_expiry?: number | null;
+  last_error?: string | null;
+  diagnostics?: Record<string, unknown>;
   actionable_message: string;
 };
 
@@ -85,6 +101,13 @@ export type ProviderTestResult = {
   stderr?: string | null;
   exit_code?: number | null;
   suggested_fix?: string | null;
+  api_key_configured?: boolean | null;
+  auth_type?: string | null;
+  base_url?: string | null;
+  validation_endpoint?: string | null;
+  http_status?: number | null;
+  response_excerpt?: string | null;
+  quota_status?: Record<string, unknown>;
   diagnostics?: Record<string, unknown>;
 };
 
@@ -94,7 +117,10 @@ export type ProviderInstallJob = {
   status: string;
   progress: number;
   message: string;
+  command?: string | null;
   output?: string | null;
+  started_at?: string;
+  updated_at?: string;
 };
 
 export type SourceCatalogItem = {
@@ -208,4 +234,30 @@ export type RunRecord = {
   outputs: Array<Record<string, unknown>>;
   errors: string[];
   created_at: string;
+  task_id?: string | null;
+  intent?: string | null;
+  target?: string | null;
+  task_created_at?: string | null;
+  task_updated_at?: string | null;
+  retrieved_at_start?: string | null;
+  retrieved_at_end?: string | null;
+  request?: Record<string, unknown>;
+};
+
+export type OutputRecord = {
+  output_id: string;
+  run_id: string;
+  format: string;
+  title: string;
+  file_path: string;
+  created_at: string;
+  task_id?: string | null;
+  intent?: string | null;
+  target?: string | null;
+  provider_id?: string | null;
+  run_created_at?: string | null;
+  task_created_at?: string | null;
+  task_updated_at?: string | null;
+  retrieved_at_start?: string | null;
+  retrieved_at_end?: string | null;
 };

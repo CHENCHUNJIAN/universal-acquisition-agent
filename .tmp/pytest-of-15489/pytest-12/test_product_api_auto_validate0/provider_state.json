@@ -1,0 +1,28 @@
+{
+  "crawl4ai": {
+    "provider_id": "crawl4ai",
+    "lifecycle_state": "READY",
+    "health_status": "ready",
+    "last_success": "2026-06-30T08:58:26.691573+00:00",
+    "last_failure": null,
+    "latency_ms": 1,
+    "diagnostics": {
+      "provider_id": "crawl4ai",
+      "execution_mode": "direct_connector",
+      "install_command": "pip install crawl4ai",
+      "playwright_install_command": "python -m playwright install chromium",
+      "package_installed": true,
+      "package_version": "0.7.0",
+      "validation_url": "https://example.com",
+      "result_title": "Example Domain",
+      "result_has_markdown": true,
+      "result_has_html": true,
+      "result_content_length": 64
+    },
+    "validation_expires_at": "2026-07-01T08:58:26.691573+00:00",
+    "config_hash": "bef96bf417ee6a5f36c9b13cf57b4e8164931bafd2e46c8722ef165a29f75e36",
+    "last_error": null,
+    "validation_message": "Provider validation completed successfully.",
+    "version": "<module 'crawl4ai.__version__' from 'D:\\\\learn\\\\AI\\\\universal-acquisition-agent\\\\.venv\\\\Lib\\\\site-packages\\\\crawl4ai\\\\__version__.py'>"
+  }
+}

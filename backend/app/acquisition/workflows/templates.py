@@ -52,13 +52,11 @@ WORKFLOW_TEMPLATES = [
     WorkflowTemplate(
         template_id="research_ai_company",
         name="Research AI Company",
-        description="Research company web sources, filings, financial data, official pages, and developer sources.",
+        description="Run a simple company-oriented web search acquisition and export normalized results.",
         intent="research_ai_company",
         required_inputs=["target"],
         workflow_steps=[
             {"step": "web_search", "capability": "acquire_company", "preferred_providers": ["tavily"]},
-            {"step": "company_filings", "capability": "acquire_company", "preferred_providers": ["sec_edgar"]},
-            {"step": "financial_data", "capability": "acquire_financial_data", "preferred_providers": ["alpha_vantage"]},
             {"step": "export", "capability": "export"},
         ],
         source_reliability_policy={"prefer_levels": ["A", "B"]},

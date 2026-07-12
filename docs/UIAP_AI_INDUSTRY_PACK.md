@@ -11,6 +11,8 @@ The AI Industry Pack includes these intents:
 - research_ai_investment
 - monitor_ai_sources
 
-Default data sources include NewsAPI, Tavily, SerpAPI, arXiv, GitHub, Hugging Face, Papers with Code, OpenAlex, Semantic Scholar, SEC EDGAR, Alpha Vantage, and custom APIs.
+Pack metadata lists default data source identifiers including NewsAPI, Tavily, SerpAPI, arXiv, GitHub, Hugging Face, Papers with Code, OpenAlex, Semantic Scholar, SEC EDGAR, Alpha Vantage, and custom APIs.
+
+Current execution only uses providers that are registered, compatible with the selected task type, and lifecycle-ready or auto-revalidatable. Future source identifiers in the pack metadata do not imply current executable providers.
 
 If a default source is not configured, UIAP reports setup required instead of faking results.

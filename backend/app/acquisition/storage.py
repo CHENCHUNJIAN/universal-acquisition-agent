@@ -4,7 +4,7 @@ import time
 from pathlib import Path
 
 from app.acquisition.schemas import AcquisitionItem, RunRecord, StoragePolicy
-from app.core.config import settings
+from app.core.config import migrate_legacy_config_file, settings
 
 
 SAFE_NAME = re.compile(r"[^a-zA-Z0-9_.-]+")
@@ -16,10 +16,11 @@ def safe_name(value: str) -> str:
 
 class StorageService:
     def __init__(self) -> None:
-        self.root = settings.storage_root
+        self.root = settings.storage_root.resolve()
         for folder in ("raw", "normalized", "outputs", "screenshots", "logs", "runs", "config"):
             (self.root / folder).mkdir(parents=True, exist_ok=True)
         self.policy_path = self.root / "config" / "storage_policy.json"
+        migrate_legacy_config_file("storage_policy.json")
 
     def store_item(self, item: AcquisitionItem, save_raw: bool, save_html: bool, save_markdown: bool) -> AcquisitionItem:
         item_id = safe_name(item.item_id)
@@ -53,11 +54,63 @@ class StorageService:
             raise KeyError(run_id)
         return RunRecord(**json.loads(path.read_text(encoding="utf-8")))
 
+    def run_payload(self, run: RunRecord) -> dict:
+        task_metadata = run.request.metadata if run.request else {}
+        retrieved_values = sorted(item.retrieved_at for item in run.items if item.retrieved_at)
+        return {
+            **run.model_dump(),
+            "task_id": task_metadata.get("task_id"),
+            "intent": task_metadata.get("intent"),
+            "target": task_metadata.get("target") or run.request.query,
+            "task_created_at": task_metadata.get("task_created_at"),
+            "task_updated_at": task_metadata.get("task_updated_at"),
+            "retrieved_at_start": retrieved_values[0] if retrieved_values else None,
+            "retrieved_at_end": retrieved_values[-1] if retrieved_values else None,
+        }
+
     def list_outputs(self) -> list[dict]:
         outputs = []
-        for path in sorted((self.root / "outputs").glob("*.json")):
-            outputs.append(json.loads(path.read_text(encoding="utf-8")))
+        for path in sorted((self.root / "outputs").glob("*.record.json"), reverse=True):
+            record = json.loads(path.read_text(encoding="utf-8"))
+            outputs.append(self.enrich_output_record(record))
         return outputs
+
+    def enrich_output_record(self, output: dict) -> dict:
+        enriched = dict(output)
+        run_id = output.get("run_id")
+        run = None
+        if run_id:
+            try:
+                run = self.get_run(str(run_id))
+            except KeyError:
+                run = None
+        if not run:
+            return {
+                **enriched,
+                "task_id": None,
+                "intent": None,
+                "target": None,
+                "provider_id": None,
+                "run_created_at": None,
+                "task_created_at": None,
+                "task_updated_at": None,
+                "retrieved_at_start": None,
+                "retrieved_at_end": None,
+            }
+        task_metadata = run.request.metadata if run.request else {}
+        retrieved_values = sorted(item.retrieved_at for item in run.items if item.retrieved_at)
+        return {
+            **enriched,
+            "task_id": task_metadata.get("task_id"),
+            "intent": task_metadata.get("intent"),
+            "target": task_metadata.get("target") or run.request.query,
+            "provider_id": run.provider_id,
+            "run_created_at": run.created_at,
+            "task_created_at": task_metadata.get("task_created_at"),
+            "task_updated_at": task_metadata.get("task_updated_at"),
+            "retrieved_at_start": retrieved_values[0] if retrieved_values else None,
+            "retrieved_at_end": retrieved_values[-1] if retrieved_values else None,
+        }
 
     def resolve_item_file(self, folder: str, item_id: str, suffix: str) -> Path:
         path = self.root / folder / f"{safe_name(item_id)}{suffix}"
@@ -69,6 +122,12 @@ class StorageService:
         if not self.policy_path.exists():
             return self.save_policy(StoragePolicy())
         return StoragePolicy(**json.loads(self.policy_path.read_text(encoding="utf-8")))
+
+    def policy_payload(self) -> dict:
+        return {
+            **self.get_policy().model_dump(),
+            "storage_root": str(self.root),
+        }
 
     def save_policy(self, policy: StoragePolicy) -> StoragePolicy:
         self.policy_path.parent.mkdir(parents=True, exist_ok=True)

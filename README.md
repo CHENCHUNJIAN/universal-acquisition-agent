@@ -34,8 +34,22 @@ CONFIGURATION_REQUIRED
 API_KEY_REQUIRED
 AUTHENTICATION_FAILED
 HEALTH_CHECK_FAILED
+BROWSER_RUNTIME_REQUIRED
+QUOTA_EXCEEDED
+RATE_LIMITED
+VALIDATION_EXPIRED
 READY
 ```
+
+Provider validation state is persisted to `storage/config/provider_state.json` with a 24 hour validation TTL. A `READY` provider remains ready across browser refreshes and backend restarts until the TTL expires or its configuration changes. Expired providers show `VALIDATION_EXPIRED`; Product API execution may revalidate once before execution.
+
+`Crawl4AI` and `Playwright` require the Playwright Chromium runtime:
+
+```powershell
+python -m playwright install chromium
+```
+
+`scripts/windows/setup.ps1` runs this step, and the Provider Health Dashboard also exposes an `Install runtime dependencies` action for providers that need it.
 
 ## Windows Local Mode
 
@@ -148,6 +162,32 @@ Generated files are written under `storage/outputs`:
 - `json_*.json`: full run payload with items and citations
 - `markdown_*.md`: report-friendly source list with clickable links
 - `html_*.html`: source cards with original URL, retrieved time, provider, saved raw file path, and asset links
+
+## Storage Root
+
+UIAP uses one default artifact storage root: the project root `storage` directory.
+
+Default local paths:
+
+- `storage/raw`
+- `storage/normalized`
+- `storage/outputs`
+- `storage/screenshots`
+- `storage/runs`
+- `storage/config`
+
+The backend also exposes the active absolute path through:
+
+```powershell
+Invoke-RestMethod http://localhost:8100/health
+Invoke-RestMethod http://localhost:8100/api/storage/policy
+```
+
+Set `STORAGE_ROOT` only when you need to override the default. Relative values are resolved from the project root, not from `backend`.
+
+Docker mode mounts `./storage` to `/app/storage`, which keeps the same logical storage root inside the container.
+
+Migration note: older local runs may have files under `backend/storage`. UIAP no longer writes new artifacts there by default. Move any old files you still need from `backend/storage` to project root `storage` manually.
 
 ## 中文说明
 

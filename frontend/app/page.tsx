@@ -1,7 +1,7 @@
 "use client";
 
 import { FormEvent, useState } from "react";
-import { Play, RefreshCw } from "lucide-react";
+import { ExternalLink, Play, RefreshCw } from "lucide-react";
 import { ProviderSelectionHelp } from "./components/ProviderSelectionHelp";
 import { DecisionTrace, TaskRecord, apiSend } from "./lib/api";
 
@@ -17,6 +17,17 @@ const intents = [
   { label: "URL 抓取", value: "crawl_url", placeholder: "目标可留空，在 URL 中填写" },
   { label: "金融数据", value: "fetch_financial_data", placeholder: "例如：MSFT" }
 ];
+
+type ResultItem = {
+  title?: string | null;
+  summary?: string | null;
+  content?: string | null;
+  source_name?: string | null;
+  original_url?: string | null;
+  url?: string | null;
+  source_reliability?: { level?: string; reason?: string; source_type?: string };
+  metadata?: Record<string, unknown>;
+};
 
 export default function HomePage() {
   const [result, setResult] = useState<TaskRecord | null>(null);
@@ -70,13 +81,14 @@ export default function HomePage() {
   }
 
   const activeIntent = intents.find((item) => item.value === form.intent) || intents[0];
+  const items = extractItems(result);
 
   return (
     <>
       <div className="topbar">
         <div>
           <h1>你想采集什么？</h1>
-          <div className="muted">首页使用 UIAP Product API，只选择业务意图和目标；Provider、路由和回退由平台处理。</div>
+          <div className="muted">首页使用 UIAP Product API。选择业务意图和目标后，Provider、路由和回退由平台自动处理。</div>
         </div>
       </div>
       <div className="grid">
@@ -145,9 +157,41 @@ export default function HomePage() {
             <div className="muted">还没有运行任务。</div>
           )}
         </section>
+        {items.length > 0 && (
+          <section className="panel span-12">
+            <h2>采集结果</h2>
+            <div className="result-list">
+              {items.map((item, index) => <ResultCard item={item} key={`${item.original_url || item.url || index}`} />)}
+            </div>
+          </section>
+        )}
         <ProviderSelectionHelp />
       </div>
     </>
+  );
+}
+
+function ResultCard({ item }: { item: ResultItem }) {
+  const originalUrl = item.original_url || item.url || "";
+  const provider = String(item.metadata?.provider_id || item.source_name || "-");
+  return (
+    <article className="result-card">
+      <div>
+        <h2>{item.title || "Untitled source"}</h2>
+        <p>{item.summary || item.content || "No summary available."}</p>
+      </div>
+      <div className="result-meta">
+        <span><strong>Source:</strong> {item.source_name || "-"}</span>
+        <span><strong>Original URL:</strong> {originalUrl || "-"}</span>
+        <span><strong>Reliability:</strong> {item.source_reliability?.level || "-"}</span>
+        <span><strong>Provider:</strong> {provider}</span>
+      </div>
+      {originalUrl && (
+        <a className="button secondary" href={originalUrl} target="_blank" rel="noreferrer">
+          <ExternalLink size={16} />Open Original
+        </a>
+      )}
+    </article>
   );
 }
 
@@ -165,6 +209,11 @@ function WhySelected({ trace }: { trace: DecisionTrace }) {
       ))}
     </div>
   );
+}
+
+function extractItems(result: TaskRecord | null): ResultItem[] {
+  const payload = result?.result as { items?: ResultItem[] } | null | undefined;
+  return payload?.items || [];
 }
 
 function split(value: string): string[] {

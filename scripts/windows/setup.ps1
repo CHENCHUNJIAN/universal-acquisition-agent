@@ -24,6 +24,13 @@ if (-not (Test-Path ".venv")) {
 .\.venv\Scripts\python.exe -m pip install --upgrade pip
 .\.venv\Scripts\python.exe -m pip install -r backend\requirements.txt
 
+.\.venv\Scripts\python.exe -c "import importlib.util, sys; sys.exit(0 if importlib.util.find_spec('crawl4ai') or importlib.util.find_spec('playwright') else 1)"
+if ($LASTEXITCODE -eq 0) {
+  .\.venv\Scripts\python.exe -m playwright install chromium
+} else {
+  Write-Host "Crawl4AI/Playwright not installed; skipping Playwright Chromium runtime installation."
+}
+
 if (Get-Command npm -ErrorAction SilentlyContinue) {
   Push-Location frontend
   npm install

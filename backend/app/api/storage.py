@@ -41,7 +41,7 @@ def get_screenshot(item_id: str):
 
 @router.get("/storage/policy")
 def get_storage_policy() -> dict:
-    return storage_service.get_policy().model_dump()
+    return storage_service.policy_payload()
 
 
 @router.put("/storage/policy")

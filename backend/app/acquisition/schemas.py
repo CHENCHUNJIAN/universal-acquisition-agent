@@ -108,6 +108,7 @@ class AcquisitionItem(BaseModel):
     credibility_score: float | None = None
     citation: dict[str, Any] = Field(default_factory=dict)
     source_reliability: SourceReliability = Field(default_factory=SourceReliability)
+    structured_data: dict[str, Any] | None = None
     metadata: dict[str, Any] = Field(default_factory=dict)
 
 
@@ -156,6 +157,10 @@ class ProviderConfig(BaseModel):
         "API_KEY_REQUIRED",
         "AUTHENTICATION_FAILED",
         "HEALTH_CHECK_FAILED",
+        "BROWSER_RUNTIME_REQUIRED",
+        "QUOTA_EXCEEDED",
+        "RATE_LIMITED",
+        "VALIDATION_EXPIRED",
         "READY",
     ] = "CONFIGURATION_REQUIRED"
     installed: bool = False
@@ -169,6 +174,9 @@ class ProviderConfig(BaseModel):
     latency_ms: int | None = None
     required_env_vars: list[str] = Field(default_factory=list)
     validation_message: str | None = None
+    validation_expires_at: str | None = None
+    config_hash: str | None = None
+    diagnostics: dict[str, Any] = Field(default_factory=dict)
     fake_mode: bool = False
     metadata: dict[str, Any] = Field(default_factory=dict)
 
@@ -194,11 +202,40 @@ class ProviderTestResult(BaseModel):
     stderr: str | None = None
     exit_code: int | None = None
     suggested_fix: str | None = None
+    api_key_configured: bool | None = None
+    auth_type: str | None = None
+    base_url: str | None = None
+    validation_endpoint: str | None = None
+    http_status: int | None = None
+    response_excerpt: str | None = None
+    quota_status: dict[str, Any] = Field(default_factory=dict)
     diagnostics: dict[str, Any] = Field(default_factory=dict)
 
 
 class ProviderApiKeyRequest(BaseModel):
     api_key: str
+
+
+class ProviderContactEmailRequest(BaseModel):
+    contact_email: str
+
+
+class ProviderConfigurationRequest(BaseModel):
+    api_key: str | None = None
+    contact_email: str | None = None
+    base_url: str | None = None
+    method: Literal["GET", "POST"] | None = None
+    auth_type: Literal["none", "api_key", "bearer", "basic"] | None = None
+    headers: dict[str, str] | None = None
+    query_params: dict[str, Any] | None = None
+    body_template: dict[str, Any] | None = None
+    health_check_config: dict[str, Any] | None = None
+    timeout_seconds: int | None = None
+    retry_count: int | None = None
+    run_command: str | None = None
+    working_directory: str | None = None
+    environment: dict[str, str] | None = None
+    metadata: dict[str, Any] | None = None
 
 
 class ProviderInstallRequest(BaseModel):
@@ -219,7 +256,10 @@ class ProviderInstallJob(BaseModel):
     status: str
     progress: int = 0
     message: str
+    command: str | None = None
     output: str | None = None
+    started_at: str = Field(default_factory=utc_now)
+    updated_at: str = Field(default_factory=utc_now)
 
 
 class ProviderHealthRecord(BaseModel):
@@ -235,11 +275,37 @@ class ProviderHealthRecord(BaseModel):
     last_failure: str | None = None
     latency_ms: int | None = None
     actionable_message: str
+    validation_expires_at: str | None = None
+    seconds_until_expiry: int | None = None
+    last_error: str | None = None
+    diagnostics: dict[str, Any] = Field(default_factory=dict)
 
 
 class RoutingRule(BaseModel):
     default: str | None = None
     fallback: list[str] = Field(default_factory=list)
+
+
+class ExecutionTraceEntry(BaseModel):
+    provider_id: str
+    status: str
+    reason: str | None = None
+    error: str | None = None
+    capability_id: str | None = None
+    capability_status: str | None = None
+    capability_items_count: int | None = None
+    capability_required: bool | None = None
+    capability_error: str | None = None
+    decision_policy: str | None = None
+    selected_provider_id: str | None = None
+    attempted_provider_id: str | None = None
+    skipped_provider_id: str | None = None
+    skip_reason: str | None = None
+    fallback_from: str | None = None
+    fallback_to: str | None = None
+    provider_lifecycle_state: str | None = None
+    capability_or_task_type: str | None = None
+    diagnostics: dict[str, Any] = Field(default_factory=dict)
 
 
 class AcquisitionResponse(BaseModel):
@@ -250,6 +316,7 @@ class AcquisitionResponse(BaseModel):
     items: list[AcquisitionItem]
     outputs: list[dict[str, Any]] = Field(default_factory=list)
     errors: list[str] = Field(default_factory=list)
+    execution_trace: list[ExecutionTraceEntry] = Field(default_factory=list)
     created_at: str = Field(default_factory=utc_now)
 
 

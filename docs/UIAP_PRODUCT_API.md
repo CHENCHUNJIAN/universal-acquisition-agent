@@ -7,6 +7,7 @@ POST /api/tasks/submit
 GET  /api/tasks
 GET  /api/tasks/{task_id}
 GET  /api/tasks/{task_id}/result
+POST /api/acquire
 ```
 
 Example:
@@ -25,4 +26,8 @@ Example:
 }
 ```
 
-`/api/acquire` remains available as a Developer Advanced API for low-level provider testing and routing.
+`/api/acquire` remains available as a Developer Advanced API for low-level provider testing and routing. It returns normalized items, outputs, errors, and `execution_trace`.
+
+Product task results include a Decision Trace. Acquisition results include an Execution Trace.
+
+Supported product-default output artifacts are JSON, Markdown, and HTML.

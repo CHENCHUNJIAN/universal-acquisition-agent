@@ -1,13 +1,13 @@
 import json
-from pathlib import Path
 
 from fastapi import APIRouter, HTTPException
 
 from app.acquisition.schemas import BrowserAuthorization
-from app.core.config import settings
+from app.core.config import migrate_legacy_config_file, settings
 
 router = APIRouter(tags=["browser"])
 
+migrate_legacy_config_file("browser_policy.json")
 POLICY_PATH = settings.storage_root / "config" / "browser_policy.json"
 
 

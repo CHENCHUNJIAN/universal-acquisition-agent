@@ -8,9 +8,9 @@ from app.acquisition.schemas import ProviderConfig, ProviderTestResult
 TOOL_DEFINITIONS = {
     "scrapy": {"module": "scrapy", "package": "scrapy", "install": "pip install scrapy", "runner": "app.acquisition.providers.crawl.scrapy_runner"},
     "scrapling": {"module": "scrapling", "package": "scrapling", "install": "pip install scrapling curl_cffi", "runner": "app.acquisition.providers.crawl.scrapling_runner"},
-    "crawl4ai": {"module": "crawl4ai", "package": "crawl4ai", "install": "pip install crawl4ai", "runner": "app.acquisition.providers.crawl.crawl4ai_runner"},
-    "browser_use": {"module": "browser_use", "package": "browser-use", "install": "pip install browser-use", "runner": "app.acquisition.providers.browser.browser_use_runner"},
-    "playwright": {"module": "playwright", "package": "playwright", "install": "pip install playwright", "runner": "app.acquisition.providers.browser.playwright_runner"},
+    "crawl4ai": {"module": "crawl4ai", "package": "crawl4ai", "install": "pip install crawl4ai", "runner": "app.acquisition.providers.crawl.crawl4ai_runner", "runner_required": False},
+    "browser_use": {"module": "browser_use", "package": "browser-use", "install": "pip install browser-use", "runner": "app.acquisition.providers.browser.browser_use_runner", "runner_required": False},
+    "playwright": {"module": "playwright", "package": "playwright", "install": "pip install playwright", "runner": "app.acquisition.providers.browser.playwright_runner", "runner_required": False},
 }
 
 
@@ -35,6 +35,7 @@ def diagnose_tool_provider(config: ProviderConfig, project_root: Path | None = N
     version = stdout.splitlines()[-1].strip() if package_installed and stdout else None
     import_error = None if package_installed else (stderr or stdout or f"Could not import {module_name}.")
     runner_exists = runner_path.exists()
+    runner_required = bool(definition.get("runner_required", True))
 
     diagnostics = {
         "package_installed": package_installed,
@@ -44,6 +45,7 @@ def diagnose_tool_provider(config: ProviderConfig, project_root: Path | None = N
         "install_command": install_command,
         "run_command": run_command,
         "runner_exists": runner_exists,
+        "runner_required": runner_required,
         "runner_path": str(runner_path),
         "python_executable": sys.executable,
         "working_directory": str(Path.cwd()),
@@ -57,11 +59,13 @@ def diagnose_tool_provider(config: ProviderConfig, project_root: Path | None = N
         suggested_fix = install_command
         return _result(config, False, "NOT_INSTALLED", f"{package_name} is not installed or cannot be imported.", suggested_fix, diagnostics)
 
-    if not runner_exists:
+    if runner_required and not runner_exists:
         suggested_fix = f"Create or configure {runner_path.name}"
         return _result(config, False, "CONFIGURATION_REQUIRED", f"Runner is missing: {runner_path}", suggested_fix, diagnostics)
 
-    return _result(config, True, "READY", "Provider package and runner are ready.", None, diagnostics)
+    if runner_required:
+        return _result(config, True, "READY", "Provider package and runner are ready.", None, diagnostics)
+    return _result(config, True, "READY", "Provider package is ready for direct connector execution.", None, diagnostics)
 
 
 def _result(config: ProviderConfig, ok: bool, status: str, message: str, suggested_fix: str | None, diagnostics: dict) -> ProviderTestResult:

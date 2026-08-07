@@ -19,6 +19,16 @@ client = TestClient(app)
 @pytest.fixture(autouse=True)
 def isolated_provider_state(monkeypatch, tmp_path):
     monkeypatch.setattr("app.acquisition.lifecycle.PROVIDER_STATE_PATH", tmp_path / "provider_state.json")
+    from app.acquisition import lifecycle
+
+    original_find_spec = lifecycle.importlib.util.find_spec
+
+    def fake_find_spec(module_name: str):
+        if module_name == "crawl4ai":
+            return object()
+        return original_find_spec(module_name)
+
+    monkeypatch.setattr(lifecycle.importlib.util, "find_spec", fake_find_spec)
     try:
         custom = registry.get_provider("test_custom_api").model_copy(deep=True)
     except KeyError:
@@ -69,7 +79,7 @@ def test_product_task_preferred_data_source_reaches_execution(monkeypatch) -> No
 
 
 def test_product_task_intent_matrix_calls_configured_providers(monkeypatch) -> None:
-    originals = _snapshot("tavily", "newsapi", "alpha_vantage", "crawl4ai", "youtube", "podcast")
+    originals = _snapshot("tavily", "newsapi", "alpha_vantage", "crawl4ai", "firecrawl", "youtube", "podcast")
     monkeypatch.setenv("TAVILY_API_KEY", "valid-tavily-key")
     monkeypatch.setenv("NEWSAPI_API_KEY", "valid-news-key")
     monkeypatch.setenv("ALPHA_VANTAGE_API_KEY", "valid-alpha-key")
@@ -100,6 +110,7 @@ def test_product_task_intent_matrix_calls_configured_providers(monkeypatch) -> N
     _make_ready("newsapi")
     _make_ready("alpha_vantage")
     _make_ready("crawl4ai")
+    _make_setup_required("firecrawl", "API_KEY_REQUIRED")
     _make_setup_required("youtube", "CONFIGURATION_REQUIRED")
     _make_setup_required("podcast", "CONFIGURATION_REQUIRED")
 
@@ -570,7 +581,7 @@ def _snapshot(*provider_ids: str) -> dict[str, ProviderConfig]:
 
 def _restore(providers: dict[str, ProviderConfig]) -> None:
     for provider in providers.values():
-        registry.upsert_provider(provider)
+        registry._providers[provider.provider_id] = provider.model_copy(deep=True)
 
 
 def _make_ready(provider_id: str, **updates) -> ProviderConfig:

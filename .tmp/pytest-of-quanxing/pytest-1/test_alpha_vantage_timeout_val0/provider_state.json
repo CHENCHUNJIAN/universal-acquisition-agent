@@ -1,0 +1,35 @@
+{
+  "alpha_vantage": {
+    "provider_id": "alpha_vantage",
+    "lifecycle_state": "READY",
+    "health_status": "ready",
+    "last_success": "2026-06-30T00:00:00+00:00",
+    "last_failure": "2026-07-27T10:54:46.451517+00:00",
+    "latency_ms": 0,
+    "diagnostics": {
+      "previous": "ok",
+      "last_validation_failure": {
+        "status": "HEALTH_CHECK_FAILED",
+        "message": "Alpha Vantage validation request failed.",
+        "stderr": "alpha timeout",
+        "diagnostics": {
+          "api_key_configured": true,
+          "auth_type": "api_key",
+          "base_url": "https://www.alphavantage.co/query",
+          "validation_endpoint": "https://www.alphavantage.co/query",
+          "quota_status": {},
+          "latency_ms": 0,
+          "error": "alpha timeout",
+          "suggested_fix": "Check network connectivity and Alpha Vantage endpoint."
+        },
+        "latency_ms": 0,
+        "failed_at": "2026-07-27T10:54:46.451517+00:00"
+      },
+      "ready_state_preserved": true
+    },
+    "validation_expires_at": "2026-07-28T10:54:46.442857+00:00",
+    "config_hash": "dd91252f1b209f21163fa1d2a3659ac1c0efe9c3ecd701032da1ab96e0b25671",
+    "last_error": "alpha timeout",
+    "validation_message": "Previous READY state preserved after transient validation failure."
+  }
+}

@@ -1,4 +1,5 @@
 from app.acquisition.connectors import create_connector
+from app.acquisition.base import BaseProvider
 from app.acquisition.providers.common import RealProvider
 from app.acquisition.schemas import ProviderConfig
 
@@ -60,6 +61,9 @@ def is_provider_product_ready(provider: ProviderConfig | str, task_type: str) ->
 
 def has_real_execute_capability(provider: ProviderConfig) -> bool:
     connector = create_connector(provider)
+    execute = getattr(connector.__class__, "execute", None)
+    if execute is not None and execute is not BaseProvider.execute:
+        return True
     acquire = getattr(connector.__class__, "acquire", None)
     if acquire is None:
         return False

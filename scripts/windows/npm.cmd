@@ -24,10 +24,12 @@ if exist "%BUNDLED_NODE%\node.exe" if exist "%BUNDLED_PNPM%" (
   exit /b %ERRORLEVEL%
 )
 if exist "%ProgramFiles%\nodejs\npm.cmd" (
+  set "PATH=%ProgramFiles%\nodejs;%PATH%"
   call "%ProgramFiles%\nodejs\npm.cmd" %*
   exit /b %ERRORLEVEL%
 )
 if exist "%ProgramFiles(x86)%\nodejs\npm.cmd" (
+  set "PATH=%ProgramFiles(x86)%\nodejs;%PATH%"
   call "%ProgramFiles(x86)%\nodejs\npm.cmd" %*
   exit /b %ERRORLEVEL%
 )

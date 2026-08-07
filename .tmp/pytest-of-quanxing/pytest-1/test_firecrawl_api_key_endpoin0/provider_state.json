@@ -1,0 +1,28 @@
+{
+  "firecrawl": {
+    "provider_id": "firecrawl",
+    "lifecycle_state": "READY",
+    "health_status": "ready",
+    "last_success": "2026-07-27T10:54:46.165700+00:00",
+    "last_failure": null,
+    "latency_ms": 0,
+    "diagnostics": {
+      "api_key_configured": true,
+      "auth_type": "bearer",
+      "base_url": "https://api.firecrawl.dev/v1/scrape",
+      "validation_endpoint": "https://api.firecrawl.dev/v1/scrape",
+      "quota_status": {},
+      "scoped_capability": "single_url_scrape",
+      "http_status": 200,
+      "response_excerpt": "{\"success\": true, \"data\": {\"markdown\": \"# Example Domain\\n\\nThis domain is for use in illustrative examples.\", \"html\": \"<html><head><title>Example Domain</title></head><body><h1>Example Domain</h1></body></html>\", \"metadata\": {\"title\": \"Example Domain\", \"sourceURL\": \"https://example.com\"}}}",
+      "latency_ms": 0,
+      "result_count": 1,
+      "validation_url": "https://example.com"
+    },
+    "validation_expires_at": "2026-07-28T10:54:46.165738+00:00",
+    "config_hash": "ad409b60aa0fefed1096ab8b1e1b755f62397eebd7151d09ba887d9988e6b2b8",
+    "last_error": null,
+    "validation_message": "Provider validation completed successfully.",
+    "version": null
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "compatible_ready_provider": {
+    "provider_id": "compatible_ready_provider",
+    "lifecycle_state": "READY",
+    "health_status": "ready",
+    "last_success": "2026-07-01T00:00:00+00:00",
+    "diagnostics": {
+      "base_url": "https://example.com/api",
+      "validation_endpoint": "https://example.com/api",
+      "http_status": 200
+    },
+    "validation_expires_at": "2026-07-02T00:00:00+00:00",
+    "config_hash": "e50412173edd3103b2338e1662cb38efdf6304d111b945f13d81a40e517f148c",
+    "validation_message": "Provider validation completed successfully."
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "expired_snapshot_state_provider": {
+    "provider_id": "expired_snapshot_state_provider",
+    "lifecycle_state": "READY",
+    "health_status": "ready",
+    "last_success": "2026-06-30T00:00:00+00:00",
+    "last_failure": null,
+    "latency_ms": null,
+    "diagnostics": {
+      "snapshot": "expired_but_ready"
+    },
+    "validation_expires_at": "2026-06-29T00:00:00+00:00",
+    "config_hash": "120ea33e0990a6637aba5d616407889aa1602516827ccef9396e7915c9bf07cc",
+    "last_error": null,
+    "validation_message": null,
+    "version": null
+  }
+}

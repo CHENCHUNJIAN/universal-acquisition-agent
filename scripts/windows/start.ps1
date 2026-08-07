@@ -4,8 +4,8 @@ $ErrorActionPreference = "Stop"
 
 $Root = Resolve-Path "$PSScriptRoot\..\.."
 Set-Location $Root
-[Environment]::SetEnvironmentVariable("PATH", $null, "Process")
-$env:Path = "$PSScriptRoot;$env:Path"
+$OriginalPath = [Environment]::GetEnvironmentVariable("PATH", "Process")
+$env:Path = "$PSScriptRoot;$OriginalPath"
 
 function Stop-PortProcess {
   param([int]$Port)

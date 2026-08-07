@@ -1,0 +1,27 @@
+{
+  "alpha_vantage": {
+    "provider_id": "alpha_vantage",
+    "lifecycle_state": "READY",
+    "health_status": "ready",
+    "last_success": "2026-07-31T05:28:20.649506+00:00",
+    "last_failure": "2026-07-27T10:54:46.451517+00:00",
+    "latency_ms": 0,
+    "diagnostics": {
+      "api_key_configured": true,
+      "auth_type": "api_key",
+      "base_url": "https://www.alphavantage.co/query",
+      "validation_endpoint": "https://www.alphavantage.co/query",
+      "quota_status": {},
+      "http_status": 200,
+      "response_excerpt": "{\"Global Quote\": {\"01. symbol\": \"IBM\", \"05. price\": \"100.00\", \"07. latest trading day\": \"2026-06-30\"}}",
+      "latency_ms": 0,
+      "result_count": 1,
+      "validation_symbol": "IBM"
+    },
+    "validation_expires_at": "2026-08-01T05:28:20.649645+00:00",
+    "config_hash": "dd91252f1b209f21163fa1d2a3659ac1c0efe9c3ecd701032da1ab96e0b25671",
+    "last_error": null,
+    "validation_message": "Provider validation completed successfully.",
+    "version": null
+  }
+}

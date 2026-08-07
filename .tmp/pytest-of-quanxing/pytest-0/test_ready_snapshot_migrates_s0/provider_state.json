@@ -1,0 +1,18 @@
+{
+  "snapshot_state_provider": {
+    "provider_id": "snapshot_state_provider",
+    "lifecycle_state": "READY",
+    "health_status": "ready",
+    "last_success": "2026-06-30T00:00:00+00:00",
+    "last_failure": null,
+    "latency_ms": null,
+    "diagnostics": {
+      "snapshot": "ok"
+    },
+    "validation_expires_at": "2026-07-28T10:40:07.543960+00:00",
+    "config_hash": "9940ae830062b606d62eb9d991505803dc08514ee8cd06fe37f2ce8c83d70a61",
+    "last_error": null,
+    "validation_message": null,
+    "version": null
+  }
+}
